@@ -1029,7 +1029,7 @@
                 </ul>
                 <div class="save-row">
                     <button class="btn btn-primary" id="save-route-btn" type="button">Save current route</button>
-                    <button class="btn" id="share-route-btn" type="button" title="Copy a link that opens this route" disabled>Copy link</button>
+                    <button class="btn" id="share-route-btn" type="button" title="Send the route file (WhatsApp, e-mail...)" disabled>Share</button>
                 </div>
                 <div class="route-actions">
                     <button class="btn" id="export-route-btn" type="button" title="Download the route on screen as a file">Export</button>
@@ -2398,20 +2398,28 @@
         }
 
         // Export the route on screen as a .json file
-        function exportCurrentRoute() {
-            if (points.length < 2) return;
+        function routeFile() {
             const route = currentRouteObject();
             const data = { app: 'astrogenius-wro-tool', format: 1, routes: [route] };
             const stamp = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '');
             const base = (route.mapName || 'route').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '');
-            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            return { blob: new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }), name: `${base}-${stamp}.json` };
+        }
+
+        function downloadBlob(blob, name) {
             const a = document.createElement('a');
             a.href = URL.createObjectURL(blob);
-            a.download = `${base}-${stamp}.json`;
+            a.download = name;
             document.body.appendChild(a);
             a.click();
             a.remove();
             setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+        }
+
+        function exportCurrentRoute() {
+            if (points.length < 2) return;
+            const { blob, name } = routeFile();
+            downloadBlob(blob, name);
         }
 
         function validRoute(r) {
@@ -2740,19 +2748,6 @@
             return new Uint8Array(await res.arrayBuffer());
         }
 
-        function packRoute(route) {
-            return {
-                v: 1,
-                m: route.mapId || '', n: route.mapName || '',
-                w: route.mapWidth, d: route.wheelDiameter, c: route.calculationMode === 'rotations' ? 'r' : 'd',
-                h: route.startHeading,
-                p: route.points.map(pt => {
-                    const a = [Math.round(pt.u * 1e5) / 1e5, Math.round(pt.v * 1e5) / 1e5, pt.reverse ? 1 : 0, pt.note || '', pt.turnNote || ''];
-                    while (a.length > 2 && !a[a.length - 1]) a.pop();
-                    return a;
-                })
-            };
-        }
         function unpackRoute(o) {
             if (!o || o.v !== 1 || !Array.isArray(o.p)) throw new Error('Unknown link format');
             return {
@@ -2771,16 +2766,6 @@
                     return q;
                 })
             };
-        }
-
-        async function routeToLink(route) {
-            const json = new TextEncoder().encode(JSON.stringify(packRoute(route)));
-            let payload;
-            if (window.CompressionStream) {
-                try { payload = '1' + bytesToB64url(await streamThrough(json, new CompressionStream('deflate-raw'))); } catch (e) {}
-            }
-            if (!payload) payload = '0' + bytesToB64url(json);
-            return `${location.origin}${location.pathname}#r=${payload}`;
         }
 
         async function linkToRoute(hash) {
@@ -2809,23 +2794,23 @@
         }
         window.addEventListener('hashchange', openSharedRoute);
 
+        // Share the route file through the system share sheet (WhatsApp, e-mail...).
+        // Browsers without file sharing download the file instead.
         document.getElementById('share-route-btn').addEventListener('click', async () => {
             if (points.length < 2) return;
-            const link = await routeToLink(currentRouteObject());
-            let copied = false;
-            try { await navigator.clipboard.writeText(link); copied = true; } catch (e) {}
-            if (!copied) {
-                const ta = document.createElement('textarea');
-                ta.value = link;
-                document.body.appendChild(ta);
-                ta.select();
-                try { copied = document.execCommand('copy'); } catch (e) {}
-                ta.remove();
+            const { blob, name } = routeFile();
+            const file = new File([blob], name, { type: 'application/json' });
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                try {
+                    await navigator.share({ files: [file], title: 'WRO route', text: 'Open it in the AstroGenius WRO Tool with Import.' });
+                    showRoutesNote('Route shared. Whoever receives it opens it with Import.');
+                    return;
+                } catch (e) {
+                    if (e && e.name === 'AbortError') return; // the person closed the share sheet
+                }
             }
-            const mat = currentMat ? ` They need the “${currentMat.name}” mat saved to see it on the map.` : '';
-            showRoutesNote(copied
-                ? `Link copied. Send it to your team.${mat}`
-                : 'Your browser blocked copying. Use Export to share the route as a file.');
+            downloadBlob(blob, name);
+            showRoutesNote(`Saved ${name}. Send this file on WhatsApp; it opens with Import.`);
         });
 
         // --- OFFLINE SUPPORT ---
