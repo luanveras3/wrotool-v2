@@ -506,15 +506,12 @@
         /* Pybricks export */
         .pybricks-actions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-top: 14px; }
         .pybricks-actions .btn:disabled { background: var(--hull); border-color: var(--hull-line); color: var(--steel); cursor: not-allowed; }
-        .pb-grid {
-            display: grid;
-            grid-template-columns: 82px 58px minmax(0, 1fr);
-            gap: 8px;
-            align-items: center;
-            margin-bottom: 12px;
-        }
-        .pb-grid label { font-size: 13px; color: var(--ice); }
-        .pb-grid select {
+        .pb-motor { margin-bottom: 10px; }
+        .pb-motor label { display: block; font-size: 13px; color: var(--ice); margin-bottom: 5px; }
+        .pb-row { display: grid; grid-template-columns: minmax(0, 1fr) 46px 156px; gap: 6px; }
+        .pb-row select { font-size: 13px; padding: 0 2px 0 6px; }
+        .pb-row.single { grid-template-columns: minmax(0, 1fr); }
+        .pb-row input, .pb-row select {
             height: 38px;
             min-width: 0;
             padding: 0 8px;
@@ -525,6 +522,10 @@
             font-weight: 600;
             font-size: 14px;
         }
+        .pb-row input { user-select: text; }
+        .pb-row input:focus { outline: none; border-color: var(--star); }
+        .pb-row input.invalid { border-color: var(--danger); }
+        .pb-error { margin: 0 0 10px; font-size: 13px; color: var(--danger); }
 
         /* Field mats */
         .official-row { display: grid; grid-template-columns: 86px minmax(0, 1fr); gap: 8px; margin-top: 8px; }
@@ -893,14 +894,29 @@
                 </div>
                 <div class="field pb-robot">
                     <span class="field-label">Robot in Pybricks</span>
-                    <div class="pb-grid">
-                        <label for="pb-left-port">Left motor</label>
-                        <select id="pb-left-port" aria-label="Left motor port"><option value="A" selected>A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option><option value="E">E</option><option value="F">F</option></select>
-                        <select id="pb-left-dir" aria-label="Left motor direction"><option value="Direction.CLOCKWISE">Clockwise</option><option value="Direction.COUNTERCLOCKWISE" selected>Counterclockwise</option></select>
-                        <label for="pb-right-port">Right motor</label>
-                        <select id="pb-right-port" aria-label="Right motor port"><option value="A">A</option><option value="B" selected>B</option><option value="C">C</option><option value="D">D</option><option value="E">E</option><option value="F">F</option></select>
-                        <select id="pb-right-dir" aria-label="Right motor direction"><option value="Direction.CLOCKWISE" selected>Clockwise</option><option value="Direction.COUNTERCLOCKWISE">Counterclockwise</option></select>
+                    <div class="pb-motor">
+                        <label for="pb-left-name">Left motor</label>
+                        <div class="pb-row">
+                            <input type="text" id="pb-left-name" value="left_motor" spellcheck="false" autocomplete="off" aria-label="Left motor name">
+                            <select id="pb-left-port" aria-label="Left motor port"><option value="A" selected>A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option><option value="E">E</option><option value="F">F</option></select>
+                            <select id="pb-left-dir" aria-label="Left motor direction"><option value="Direction.CLOCKWISE">Clockwise</option><option value="Direction.COUNTERCLOCKWISE" selected>Counterclockwise</option></select>
+                        </div>
                     </div>
+                    <div class="pb-motor">
+                        <label for="pb-right-name">Right motor</label>
+                        <div class="pb-row">
+                            <input type="text" id="pb-right-name" value="right_motor" spellcheck="false" autocomplete="off" aria-label="Right motor name">
+                            <select id="pb-right-port" aria-label="Right motor port"><option value="A">A</option><option value="B" selected>B</option><option value="C">C</option><option value="D">D</option><option value="E">E</option><option value="F">F</option></select>
+                            <select id="pb-right-dir" aria-label="Right motor direction"><option value="Direction.CLOCKWISE" selected>Clockwise</option><option value="Direction.COUNTERCLOCKWISE">Counterclockwise</option></select>
+                        </div>
+                    </div>
+                    <div class="pb-motor">
+                        <label for="pb-drive-name">Drive base</label>
+                        <div class="pb-row single">
+                            <input type="text" id="pb-drive-name" value="drive_base" spellcheck="false" autocomplete="off" aria-label="Drive base name">
+                        </div>
+                    </div>
+                    <p class="pb-error" id="pb-name-error" hidden></p>
                     <div class="field">
                         <label for="pb-axle">Axle track (distance between the wheels)</label>
                         <div class="input-wrap">
@@ -2074,8 +2090,40 @@
             leftDir: document.getElementById('pb-left-dir'),
             rightPort: document.getElementById('pb-right-port'),
             rightDir: document.getElementById('pb-right-dir'),
-            axle: document.getElementById('pb-axle')
+            axle: document.getElementById('pb-axle'),
+            leftName: document.getElementById('pb-left-name'),
+            rightName: document.getElementById('pb-right-name'),
+            driveName: document.getElementById('pb-drive-name')
         };
+        const pbNameError = document.getElementById('pb-name-error');
+
+        // Pybricks turns block variable names into Python names: spaces become _
+        function pyName(name) {
+            return name.trim().replace(/\s+/g, '_');
+        }
+
+        // Names must be valid Python names and different from each other
+        function checkPybricksNames() {
+            const fields = [pbInputs.leftName, pbInputs.rightName, pbInputs.driveName];
+            const reserved = ['False', 'None', 'True', 'and', 'as', 'assert', 'async', 'await', 'break', 'class', 'continue', 'def', 'del', 'elif', 'else', 'except', 'finally', 'for', 'from', 'global', 'if', 'import', 'in', 'is', 'lambda', 'nonlocal', 'not', 'or', 'pass', 'raise', 'return', 'try', 'while', 'with', 'yield', 'Motor', 'DriveBase', 'Port', 'Direction'];
+            let msg = '';
+            const seen = new Set();
+            fields.forEach(f => {
+                const n = pyName(f.value);
+                let bad = '';
+                if (!n) bad = 'Give every motor and the drive base a name.';
+                else if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(n)) bad = `“${f.value.trim()}” can only use letters, numbers, spaces and _, and cannot start with a number.`;
+                else if (reserved.includes(n)) bad = `“${n}” is a reserved Python word. Choose another name.`;
+                else if (seen.has(n)) bad = 'Each motor and the drive base need different names.';
+                seen.add(n);
+                f.classList.toggle('invalid', !!bad);
+                if (bad && !msg) msg = bad;
+            });
+            pbNameError.textContent = msg;
+            pbNameError.hidden = !msg;
+            return !msg;
+        }
+        [pbInputs.leftName, pbInputs.rightName, pbInputs.driveName].forEach(el => el.addEventListener('input', checkPybricksNames));
         const pbNote = document.getElementById('pybricks-note');
 
         function loadPybricksSettings() {
@@ -2129,13 +2177,16 @@
                 rightPort: pbInputs.rightPort.value,
                 rightDir: pbInputs.rightDir.value,
                 wheel: pbNumber(wheelDiameterInput.value, 56),
-                axle: pbNumber(pbInputs.axle.value, 112)
+                axle: pbNumber(pbInputs.axle.value, 112),
+                leftName: pbInputs.leftName.value.trim(),
+                rightName: pbInputs.rightName.value.trim(),
+                driveName: pbInputs.driveName.value.trim()
             };
         }
 
         function buildPybricksBlocks(cmds, robot) {
             const ids = { left: blockId(), right: blockId(), drive: blockId() };
-            const driveRef = { id: ids.drive, name: 'drive base', type: 'DriveBase' };
+            const driveRef = { id: ids.drive, name: robot.driveName, type: 'DriveBase' };
             const shadow = (type, fields) => ({ shadow: { type, id: blockId(), fields } });
 
             const setMotor = (varId, port, dir, next) => ({
@@ -2152,8 +2203,8 @@
                 type: 'variables_set_drive_base', id: blockId(),
                 fields: { VAR: { id: ids.drive } },
                 inputs: {
-                    VAR: shadow('variables_get_motor_device', { VAR: { id: ids.left, name: 'left_motor', type: 'Motor' } }),
-                    VAR2: shadow('variables_get_motor_device', { VAR: { id: ids.right, name: 'right_motor', type: 'Motor' } }),
+                    VAR: shadow('variables_get_motor_device', { VAR: { id: ids.left, name: robot.leftName, type: 'Motor' } }),
+                    VAR2: shadow('variables_get_motor_device', { VAR: { id: ids.right, name: robot.rightName, type: 'Motor' } }),
                     VALUE0: shadow('unit_distance', { VALUE0: robot.wheel }),
                     VALUE1: shadow('unit_distance', { VALUE0: robot.axle })
                 }
@@ -2200,9 +2251,9 @@
             return {
                 blocks: { languageVersion: 0, blocks: [setup, start] },
                 variables: [
-                    { name: 'left_motor', id: ids.left, type: 'Motor' },
-                    { name: 'right_motor', id: ids.right, type: 'Motor' },
-                    { name: 'drive base', id: ids.drive, type: 'DriveBase' }
+                    { name: robot.leftName, id: ids.left, type: 'Motor' },
+                    { name: robot.rightName, id: ids.right, type: 'Motor' },
+                    { name: robot.driveName, id: ids.drive, type: 'DriveBase' }
                 ],
                 info: { type: 'pybricks', version: '2.1.1' },
                 workspaceOptions: { scrollX: 0, scrollY: 0, scale: 0.8 }
@@ -2210,19 +2261,20 @@
         }
 
         function buildPybricksPython(cmds, robot) {
+            const L = pyName(robot.leftName), Rn = pyName(robot.rightName), D = pyName(robot.driveName);
             const lines = [
                 'from pybricks.parameters import Direction, Port',
                 'from pybricks.pupdevices import Motor',
                 'from pybricks.robotics import DriveBase',
                 '',
                 '# Set up.',
-                `left_motor = Motor(Port.${robot.leftPort}, ${robot.leftDir})`,
-                `right_motor = Motor(Port.${robot.rightPort}, ${robot.rightDir})`,
-                `drive_base = DriveBase(left_motor, right_motor, ${robot.wheel}, ${robot.axle})`,
+                `${L} = Motor(Port.${robot.leftPort}, ${robot.leftDir})`,
+                `${Rn} = Motor(Port.${robot.rightPort}, ${robot.rightDir})`,
+                `${D} = DriveBase(${L}, ${Rn}, ${robot.wheel}, ${robot.axle})`,
                 '',
                 '# The main program starts here.'
             ];
-            cmds.forEach(c => lines.push(c.kind === 'straight' ? `drive_base.straight(${c.value})` : `drive_base.turn(${c.value})`));
+            cmds.forEach(c => lines.push(c.kind === 'straight' ? `${D}.straight(${c.value})` : `${D}.turn(${c.value})`));
             return lines.join('\n') + '\n';
         }
 
@@ -2241,6 +2293,7 @@
         document.getElementById('pybricks-blocks-btn').addEventListener('click', () => {
             const cmds = routeCommands();
             if (!cmds.length) return;
+            if (!checkPybricksNames()) { showPybricksNote('Fix the motor and drive base names in Setup first.'); return; }
             const robot = pybricksRobot();
             const workspace = buildPybricksBlocks(cmds, robot);
             const text = '# pybricks blocks file:' + JSON.stringify(workspace) + '\n' + buildPybricksPython(cmds, robot);
@@ -2258,6 +2311,7 @@
         document.getElementById('pybricks-python-btn').addEventListener('click', async () => {
             const cmds = routeCommands();
             if (!cmds.length) return;
+            if (!checkPybricksNames()) { showPybricksNote('Fix the motor and drive base names in Setup first.'); return; }
             const code = buildPybricksPython(cmds, pybricksRobot());
             try {
                 await navigator.clipboard.writeText(code);
@@ -2275,6 +2329,7 @@
         });
 
         loadPybricksSettings();
+        checkPybricksNames();
 
         // --- OFFLINE SUPPORT ---
         // Works on https:// and localhost. Opening the file directly (file://) skips this,
