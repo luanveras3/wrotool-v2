@@ -503,6 +503,29 @@
             color: var(--space);
         }
 
+        /* Pybricks export */
+        .pybricks-actions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-top: 14px; }
+        .pybricks-actions .btn:disabled { background: var(--hull); border-color: var(--hull-line); color: var(--steel); cursor: not-allowed; }
+        .pb-grid {
+            display: grid;
+            grid-template-columns: 82px 58px minmax(0, 1fr);
+            gap: 8px;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        .pb-grid label { font-size: 13px; color: var(--ice); }
+        .pb-grid select {
+            height: 38px;
+            min-width: 0;
+            padding: 0 8px;
+            border-radius: var(--radius-s);
+            border: 1px solid var(--hull-line);
+            background: var(--hull);
+            color: var(--ice);
+            font-weight: 600;
+            font-size: 14px;
+        }
+
         /* Field mats */
         .official-row { display: grid; grid-template-columns: 86px minmax(0, 1fr); gap: 8px; margin-top: 8px; }
         #season-select {
@@ -793,6 +816,11 @@
                 <ul id="action-list">
                     <li class="empty">Click on the map to start</li>
                 </ul>
+                <div class="pybricks-actions">
+                    <button class="btn btn-primary" id="pybricks-blocks-btn" type="button" title="Download a Pybricks block program with this route" disabled>Pybricks blocks</button>
+                    <button class="btn" id="pybricks-python-btn" type="button" title="Copy this route as Pybricks Python" disabled>Copy Python</button>
+                </div>
+                <p class="note" id="pybricks-note" hidden></p>
             </section>
 
             <!-- Field mats -->
@@ -859,6 +887,24 @@
                         <label for="map-width">Real map width</label>
                         <div class="input-wrap">
                             <input type="text" inputmode="decimal" id="map-width" value="2362">
+                            <span class="unit">mm</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="field pb-robot">
+                    <span class="field-label">Robot in Pybricks</span>
+                    <div class="pb-grid">
+                        <label for="pb-left-port">Left motor</label>
+                        <select id="pb-left-port" aria-label="Left motor port"><option value="A" selected>A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option><option value="E">E</option><option value="F">F</option></select>
+                        <select id="pb-left-dir" aria-label="Left motor direction"><option value="Direction.CLOCKWISE">Clockwise</option><option value="Direction.COUNTERCLOCKWISE" selected>Counterclockwise</option></select>
+                        <label for="pb-right-port">Right motor</label>
+                        <select id="pb-right-port" aria-label="Right motor port"><option value="A">A</option><option value="B" selected>B</option><option value="C">C</option><option value="D">D</option><option value="E">E</option><option value="F">F</option></select>
+                        <select id="pb-right-dir" aria-label="Right motor direction"><option value="Direction.CLOCKWISE" selected>Clockwise</option><option value="Direction.COUNTERCLOCKWISE">Counterclockwise</option></select>
+                    </div>
+                    <div class="field">
+                        <label for="pb-axle">Axle track (distance between the wheels)</label>
+                        <div class="input-wrap">
+                            <input type="text" inputmode="decimal" id="pb-axle" value="112">
                             <span class="unit">mm</span>
                         </div>
                     </div>
@@ -1154,6 +1200,8 @@
                 actionList.innerHTML = `<li class="empty">${msg}</li>`;
                 saveRouteBtn.disabled = true;
                 exportBtn.disabled = true;
+                document.getElementById('pybricks-blocks-btn').disabled = true;
+                document.getElementById('pybricks-python-btn').disabled = true;
                 totalValue.textContent = '0';
                 totalUnit.textContent = formatDistance(0).unit;
                 stepCount.textContent = '';
@@ -1161,6 +1209,8 @@
             }
             saveRouteBtn.disabled = false;
             exportBtn.disabled = false;
+            document.getElementById('pybricks-blocks-btn').disabled = false;
+            document.getElementById('pybricks-python-btn').disabled = false;
 
             const scale = getScale();
             let totalMm = 0;
@@ -2013,6 +2063,218 @@
         });
         if (window.ResizeObserver) new ResizeObserver(() => resizeCanvas()).observe(mapContainer);
         if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
+
+        // --- EXPORT TO PYBRICKS (blocks file and Python) ---
+        // A Pybricks block program is a .py file: line 1 is "# pybricks blocks file:" + the
+        // Blockly workspace as JSON, followed by the Python the blocks generate.
+        // Block names below match files saved by Pybricks Code (blocks format "2.1.1").
+        const PB_SETTINGS_KEY = 'astrogenius_pybricks_robot';
+        const pbInputs = {
+            leftPort: document.getElementById('pb-left-port'),
+            leftDir: document.getElementById('pb-left-dir'),
+            rightPort: document.getElementById('pb-right-port'),
+            rightDir: document.getElementById('pb-right-dir'),
+            axle: document.getElementById('pb-axle')
+        };
+        const pbNote = document.getElementById('pybricks-note');
+
+        function loadPybricksSettings() {
+            let s = null;
+            try { s = JSON.parse(localStorage.getItem(PB_SETTINGS_KEY)); } catch (e) {}
+            if (!s) return;
+            for (const k in pbInputs) if (s[k] !== undefined) pbInputs[k].value = s[k];
+        }
+        function savePybricksSettings() {
+            const s = {};
+            for (const k in pbInputs) s[k] = pbInputs[k].value;
+            try { localStorage.setItem(PB_SETTINGS_KEY, JSON.stringify(s)); } catch (e) {}
+        }
+        Object.values(pbInputs).forEach(el => el.addEventListener('change', savePybricksSettings));
+
+        // The route as robot commands: [{ kind: 'turn', value: deg } | { kind: 'straight', value: mm }]
+        function routeCommands() {
+            const P = points.map(toPx);
+            const scale = getScale();
+            const out = [];
+            for (let i = 0; i < P.length - 1; i++) {
+                const p1 = P[i], p2 = P[i + 1];
+                if (i > 0 || startHeading !== null) {
+                    const angle = turnAt(i > 0 ? P[i - 1] : null, p1, p2);
+                    if (Math.abs(angle) >= 0.05) out.push({ kind: 'turn', value: Math.round(angle * 10) / 10 });
+                }
+                const mm = Math.hypot(p2.x - p1.x, p2.y - p1.y) * scale;
+                out.push({ kind: 'straight', value: Math.round(mm * 10) / 10 });
+            }
+            return out;
+        }
+
+        const BLOCKLY_ID_CHARS = '!#$%()*+,-./:;=?@[]^_`{|}~ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+        function blockId() {
+            let s = '';
+            const r = new Uint32Array(20);
+            crypto.getRandomValues(r);
+            for (let i = 0; i < 20; i++) s += BLOCKLY_ID_CHARS[r[i] % BLOCKLY_ID_CHARS.length];
+            return s;
+        }
+
+        function pbNumber(v, fallback) {
+            const n = parseFloat(String(v).replace(',', '.'));
+            return Number.isFinite(n) ? n : fallback;
+        }
+
+        function pybricksRobot() {
+            return {
+                leftPort: pbInputs.leftPort.value,
+                leftDir: pbInputs.leftDir.value,
+                rightPort: pbInputs.rightPort.value,
+                rightDir: pbInputs.rightDir.value,
+                wheel: pbNumber(wheelDiameterInput.value, 56),
+                axle: pbNumber(pbInputs.axle.value, 112)
+            };
+        }
+
+        function buildPybricksBlocks(cmds, robot) {
+            const ids = { left: blockId(), right: blockId(), drive: blockId() };
+            const driveRef = { id: ids.drive, name: 'drive base', type: 'DriveBase' };
+            const shadow = (type, fields) => ({ shadow: { type, id: blockId(), fields } });
+
+            const setMotor = (varId, port, dir, next) => ({
+                type: 'variables_set_motor', id: blockId(),
+                fields: { VAR: { id: varId } },
+                inputs: {
+                    PORT: shadow('blockParametersPort', { NAME: port }),
+                    POSITIVE_DIRECTION: shadow('blockParametersDirection', { SELECTION: dir })
+                },
+                next: next ? { block: next } : undefined
+            });
+
+            const setDrive = {
+                type: 'variables_set_drive_base', id: blockId(),
+                fields: { VAR: { id: ids.drive } },
+                inputs: {
+                    VAR: shadow('variables_get_motor_device', { VAR: { id: ids.left, name: 'left_motor', type: 'Motor' } }),
+                    VAR2: shadow('variables_get_motor_device', { VAR: { id: ids.right, name: 'right_motor', type: 'Motor' } }),
+                    VALUE0: shadow('unit_distance', { VALUE0: robot.wheel }),
+                    VALUE1: shadow('unit_distance', { VALUE0: robot.axle })
+                }
+            };
+
+            const moveBlock = (cmd) => cmd.kind === 'straight'
+                ? {
+                    type: 'blockDriveBaseMove', id: blockId(),
+                    extraState: { optionLevel: 1 },
+                    fields: { METHOD: 'DRIVEBASE_MOVE_STRAIGHT' },
+                    inputs: {
+                        VAR: shadow('variables_get_drive_base_device', { VAR: driveRef }),
+                        ARG0: shadow('unit_distance', { VALUE0: cmd.value }),
+                        THEN: shadow('parameters_stop_4', { VALUE: 'Stop.HOLD' })
+                    }
+                }
+                : {
+                    type: 'blockDriveBaseMove', id: blockId(),
+                    extraState: { optionLevel: 2 },
+                    fields: { METHOD: 'DRIVEBASE_MOVE_TURN', TARGET: 'DRIVEBASE_MOVE_TURN_RELATIVE' },
+                    inputs: {
+                        VAR: shadow('variables_get_drive_base_device', { VAR: driveRef }),
+                        ARG0: shadow('unit_angle', { VALUE0: cmd.value }),
+                        THEN: shadow('parameters_stop_4', { VALUE: 'Stop.HOLD' })
+                    }
+                };
+
+            // Chain the moves from the last one up
+            let chain;
+            for (let i = cmds.length - 1; i >= 0; i--) {
+                const b = moveBlock(cmds[i]);
+                if (chain) b.next = { block: chain };
+                chain = b;
+            }
+
+            const setup = {
+                type: 'blockGlobalSetup', id: blockId(), x: 40, y: 40, deletable: false,
+                next: { block: setMotor(ids.left, robot.leftPort, robot.leftDir,
+                    setMotor(ids.right, robot.rightPort, robot.rightDir, setDrive)) }
+            };
+            const start = { type: 'blockGlobalStart', id: blockId(), x: 40, y: 320, deletable: false };
+            if (chain) start.next = { block: chain };
+
+            return {
+                blocks: { languageVersion: 0, blocks: [setup, start] },
+                variables: [
+                    { name: 'left_motor', id: ids.left, type: 'Motor' },
+                    { name: 'right_motor', id: ids.right, type: 'Motor' },
+                    { name: 'drive base', id: ids.drive, type: 'DriveBase' }
+                ],
+                info: { type: 'pybricks', version: '2.1.1' },
+                workspaceOptions: { scrollX: 0, scrollY: 0, scale: 0.8 }
+            };
+        }
+
+        function buildPybricksPython(cmds, robot) {
+            const lines = [
+                'from pybricks.parameters import Direction, Port',
+                'from pybricks.pupdevices import Motor',
+                'from pybricks.robotics import DriveBase',
+                '',
+                '# Set up.',
+                `left_motor = Motor(Port.${robot.leftPort}, ${robot.leftDir})`,
+                `right_motor = Motor(Port.${robot.rightPort}, ${robot.rightDir})`,
+                `drive_base = DriveBase(left_motor, right_motor, ${robot.wheel}, ${robot.axle})`,
+                '',
+                '# The main program starts here.'
+            ];
+            cmds.forEach(c => lines.push(c.kind === 'straight' ? `drive_base.straight(${c.value})` : `drive_base.turn(${c.value})`));
+            return lines.join('\n') + '\n';
+        }
+
+        function pybricksFileName() {
+            // Pybricks file names become Python module names: letters, digits and _
+            let base = (currentMat ? currentMat.name : 'route').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+            if (!base || /^[0-9]/.test(base)) base = 'route_' + base;
+            return `${base}_route.py`;
+        }
+
+        function showPybricksNote(text) {
+            pbNote.textContent = text;
+            pbNote.hidden = !text;
+        }
+
+        document.getElementById('pybricks-blocks-btn').addEventListener('click', () => {
+            const cmds = routeCommands();
+            if (!cmds.length) return;
+            const robot = pybricksRobot();
+            const workspace = buildPybricksBlocks(cmds, robot);
+            const text = '# pybricks blocks file:' + JSON.stringify(workspace) + '\n' + buildPybricksPython(cmds, robot);
+            const blob = new Blob([text], { type: 'text/x-python' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = pybricksFileName();
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+            showPybricksNote(`Saved ${a.download}. In Pybricks, use Import a file in the file menu to open it as blocks.`);
+        });
+
+        document.getElementById('pybricks-python-btn').addEventListener('click', async () => {
+            const cmds = routeCommands();
+            if (!cmds.length) return;
+            const code = buildPybricksPython(cmds, pybricksRobot());
+            try {
+                await navigator.clipboard.writeText(code);
+                showPybricksNote('Python copied. Paste it into a Pybricks Python program.');
+            } catch (e) {
+                const ta = document.createElement('textarea');
+                ta.value = code;
+                document.body.appendChild(ta);
+                ta.select();
+                let ok = false;
+                try { ok = document.execCommand('copy'); } catch (err) {}
+                ta.remove();
+                showPybricksNote(ok ? 'Python copied. Paste it into a Pybricks Python program.' : 'Your browser blocked copying. Use the blocks file instead.');
+            }
+        });
+
+        loadPybricksSettings();
 
         // --- OFFLINE SUPPORT ---
         // Works on https:// and localhost. Opening the file directly (file://) skips this,
