@@ -503,6 +503,54 @@
             color: var(--space);
         }
 
+        /* Notes in the route plan */
+        #action-list li.step-start .step-label { color: var(--steel); }
+        .start-dot { width: 12px; height: 12px; margin: 0 5px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px var(--navy, #001738), 0 0 0 3px var(--steel); }
+        #action-list li { grid-template-columns: 28px 26px 1fr auto 30px; }
+        .note-btn {
+            width: 30px; height: 30px;
+            display: grid; place-items: center;
+            border: none; border-radius: 4px;
+            background: transparent;
+            color: var(--hull-line);
+            cursor: pointer;
+        }
+        #action-list li:hover .note-btn, .note-btn:focus-visible { color: var(--steel); }
+        .note-btn:hover { color: var(--star) !important; background: var(--hull); }
+        .note-btn.has-note { color: var(--star); }
+        .note-btn svg { width: 17px; height: 17px; }
+        @media (hover: none) { .note-btn { color: var(--steel); } }
+        #action-list li.step-note {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            margin: 0 0 6px 36px;
+            padding: 7px 10px;
+            border: none;
+            border-left: 3px solid var(--star);
+            border-radius: 0 var(--radius-s) var(--radius-s) 0;
+            background: rgba(245, 183, 0, .1);
+            color: var(--ice);
+            font-size: 14px;
+            cursor: text;
+            font-variant-numeric: normal;
+        }
+        #action-list li.step-note svg { width: 16px; height: 16px; flex-shrink: 0; margin-top: 2px; color: var(--star); }
+        #action-list li.step-note span { overflow-wrap: anywhere; }
+        #action-list li.step-note.editing { padding: 4px; }
+        .note-input {
+            width: 100%;
+            height: 34px;
+            padding: 0 8px;
+            border: 1px solid var(--star);
+            border-radius: 4px;
+            background: var(--space);
+            color: var(--ice);
+            font-size: 14px;
+            user-select: text;
+        }
+        .note-input:focus { outline: none; }
+
         /* Pybricks export */
         .pybricks-actions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-top: 14px; }
         .pybricks-actions .btn:disabled { background: var(--hull); border-color: var(--hull-line); color: var(--steel); cursor: not-allowed; }
@@ -1182,19 +1230,29 @@
         }
 
         // --- ROUTE PLAN ---
-        function addStep(cls, icon, label, value) {
-            const li = document.createElement('li');
-            li.className = cls;
-            li.innerHTML = `<span class="step-no">${actionList.children.length + 1}</span>${icon}` +
-                `<span class="step-label">${label}</span><span class="step-value">${value}</span>`;
-            actionList.appendChild(li);
+        // Notes belong to route points: "what the robot does when it gets here"
+        // (open a claw, wait, lift an arm...). The note at the start point comes first.
+        let editingNote = -1;      // point index whose note is being written
+        let lastListHtml = '';     // skip rebuilding the list when nothing changed
+
+        const NOTE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>';
+
+        function escapeHtml(s) {
+            return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         }
 
-        function addTurn(angleDeg) {
-            const dir = angleDeg >= 0 ? 'right' : 'left';
-            addStep('step-turn', ICONS[dir],
-                `Turn ${dir}<small>${angleDeg >= 0 ? '+' : '−'}${Math.abs(angleDeg).toFixed(1)}°</small>`,
-                `${Math.abs(angleDeg).toFixed(1)}<small>°</small>`);
+        function noteButton(pointIndex, hasNote) {
+            const label = hasNote ? 'Edit note' : 'Add a note for this point';
+            return `<button type="button" class="note-btn${hasNote ? ' has-note' : ''}" data-point="${pointIndex}" title="${label}" aria-label="${label}">${NOTE_ICON}</button>`;
+        }
+
+        function noteRow(pointIndex) {
+            const note = points[pointIndex] && points[pointIndex].note;
+            if (editingNote === pointIndex) {
+                return `<li class="step-note editing"><input type="text" class="note-input" data-point="${pointIndex}" maxlength="200" value="${escapeHtml(note || '')}" placeholder="e.g. Close the claw" aria-label="Note for this point"></li>`;
+            }
+            if (!note) return '';
+            return `<li class="step-note" data-point="${pointIndex}" title="Click to edit">${NOTE_ICON}<span>${escapeHtml(note)}</span></li>`;
         }
 
         function updateActionList() {
@@ -1204,52 +1262,109 @@
             const totalValue = document.getElementById('total-value');
             const totalUnit = document.getElementById('total-unit');
             const stepCount = document.getElementById('step-count');
-            actionList.innerHTML = '';
 
             scaleInfoEl.textContent = cssWidth ? `${getScale().toFixed(2)} mm/px` : '–';
             zoomLabel.textContent = `${Math.round(view.z * 100)}%`;
 
-            if (P.length < 2) {
+            const enough = P.length >= 2;
+            saveRouteBtn.disabled = !enough;
+            exportBtn.disabled = !enough;
+            document.getElementById('pybricks-blocks-btn').disabled = !enough;
+            document.getElementById('pybricks-python-btn').disabled = !enough;
+
+            let html = '';
+            let steps = 0;
+            let totalMm = 0;
+            const row = (cls, icon, label, value, extra) => {
+                steps++;
+                return `<li class="${cls}"><span class="step-no">${steps}</span>${icon}` +
+                    `<span class="step-label">${label}</span><span class="step-value">${value}</span>${extra || ''}</li>`;
+            };
+
+            if (!enough) {
                 const msg = P.length === 1
                     ? 'Click the next point. Drag a point to move it.'
                     : 'Click the map to place the start point.';
-                actionList.innerHTML = `<li class="empty">${msg}</li>`;
-                saveRouteBtn.disabled = true;
-                exportBtn.disabled = true;
-                document.getElementById('pybricks-blocks-btn').disabled = true;
-                document.getElementById('pybricks-python-btn').disabled = true;
+                html = `<li class="empty">${msg}</li>`;
+            } else {
+                const scale = getScale();
+                html += `<li class="step-start"><span class="step-no"></span><span class="start-dot" aria-hidden="true"></span>` +
+                    `<span class="step-label">Start</span><span class="step-value"></span>${noteButton(0, !!points[0].note)}</li>` + noteRow(0);
+
+                for (let i = 0; i < P.length - 1; i++) {
+                    const p1 = P[i], p2 = P[i + 1];
+                    const distanceMm = Math.hypot(p2.x - p1.x, p2.y - p1.y) * scale;
+                    totalMm += distanceMm;
+
+                    if (i > 0 || startHeading !== null) {
+                        const angle = turnAt(i > 0 ? P[i - 1] : null, p1, p2);
+                        if (Math.abs(angle) >= 0.05) {
+                            const dir = angle >= 0 ? 'right' : 'left';
+                            html += row('step-turn', ICONS[dir],
+                                `Turn ${dir}<small>${angle >= 0 ? '+' : '−'}${Math.abs(angle).toFixed(1)}°</small>`,
+                                `${Math.abs(angle).toFixed(1)}<small>°</small>`);
+                        }
+                    }
+
+                    const d = formatDistance(distanceMm);
+                    html += row('step-move', ICONS.move, 'Move', `${d.value}<small>${d.unit}</small>`,
+                        noteButton(i + 1, !!points[i + 1].note));
+                    html += noteRow(i + 1);
+                }
+            }
+
+            if (html !== lastListHtml) {
+                lastListHtml = html;
+                actionList.innerHTML = html;
+                const input = actionList.querySelector('.note-input');
+                if (input && document.activeElement !== input) {
+                    input.focus();
+                    input.setSelectionRange(input.value.length, input.value.length);
+                }
+            }
+
+            if (!enough) {
                 totalValue.textContent = '0';
                 totalUnit.textContent = formatDistance(0).unit;
                 stepCount.textContent = '';
                 return;
             }
-            saveRouteBtn.disabled = false;
-            exportBtn.disabled = false;
-            document.getElementById('pybricks-blocks-btn').disabled = false;
-            document.getElementById('pybricks-python-btn').disabled = false;
-
-            const scale = getScale();
-            let totalMm = 0;
-
-            for (let i = 0; i < P.length - 1; i++) {
-                const p1 = P[i], p2 = P[i + 1];
-                const distanceMm = Math.hypot(p2.x - p1.x, p2.y - p1.y) * scale;
-                totalMm += distanceMm;
-
-                if (i > 0 || startHeading !== null) {
-                    const angle = turnAt(i > 0 ? P[i - 1] : null, p1, p2);
-                    if (Math.abs(angle) >= 0.05) addTurn(angle);
-                }
-
-                const d = formatDistance(distanceMm);
-                addStep('step-move', ICONS.move, 'Move', `${d.value}<small>${d.unit}</small>`);
-            }
-
             const t = formatDistance(totalMm);
             totalValue.textContent = calculationModeSelect.value === 'rotations' ? t.value : Math.round(totalMm).toLocaleString('en-US');
             totalUnit.textContent = t.unit;
-            stepCount.textContent = `${actionList.children.length} steps`;
+            stepCount.textContent = `${steps} steps`;
         }
+
+        // Writing notes
+        function commitNote(input, keep) {
+            const i = Number(input.dataset.point);
+            const text = input.value.trim();
+            editingNote = -1;
+            if (keep && points[i] && (points[i].note || '') !== text) {
+                change(() => {
+                    points[i] = { ...points[i] };
+                    if (text) points[i].note = text; else delete points[i].note;
+                });
+            } else {
+                draw();
+            }
+        }
+
+        actionList.addEventListener('click', (e) => {
+            const btn = e.target.closest('.note-btn, li.step-note:not(.editing)');
+            if (!btn) return;
+            editingNote = Number(btn.dataset.point);
+            draw();
+        });
+        actionList.addEventListener('keydown', (e) => {
+            if (!e.target.classList.contains('note-input')) return;
+            if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); }
+            else if (e.key === 'Escape') { e.preventDefault(); e.target.dataset.cancel = '1'; e.target.blur(); }
+        });
+        actionList.addEventListener('focusout', (e) => {
+            if (!e.target.classList.contains('note-input')) return;
+            commitNote(e.target, !e.target.dataset.cancel);
+        });
 
         // --- CANVAS DRAWING ---
         let dragIndex = -1;
@@ -1285,10 +1400,40 @@
             });
 
             for (let i = 0; i < P.length - 1; i++) drawLabel(P[i], P[i + 1], i > 0 ? P[i - 1] : null, false);
+            P.forEach((p, i) => { if (points[i].note) drawNoteBadge(p, points[i].note); });
             if (mousePos && dragIndex < 0 && !pointers.size) {
                 const n = P.length;
                 drawLabel(P[n - 1], mousePos, n > 1 ? P[n - 2] : null, true);
             }
+        }
+
+        // Small gold tag with the note text, next to its point
+        function drawNoteBadge(p, text) {
+            ctx.save();
+            ctx.font = `600 12px ${FONT}`;
+            let s = text.length > 24 ? text.slice(0, 23) + '…' : text;
+            const w = ctx.measureText(s).width + 26, h = 22;
+            const x = p.x + 12, y = p.y - 12 - h;
+            ctx.beginPath();
+            if (ctx.roundRect) ctx.roundRect(x, y, w, h, 5); else ctx.rect(x, y, w, h);
+            ctx.fillStyle = GOLD;
+            ctx.fill();
+            ctx.lineWidth = 1.5;
+            ctx.strokeStyle = NAVY;
+            ctx.stroke();
+            // speech-bubble tick pointing at the point
+            ctx.beginPath();
+            ctx.moveTo(x + 4, y + h - 1);
+            ctx.lineTo(p.x + 5, p.y - 6);
+            ctx.lineTo(x + 14, y + h - 1);
+            ctx.closePath();
+            ctx.fill();
+            ctx.fillStyle = NAVY;
+            ctx.fillRect(x + 8, y + 7, 7, 1.6);
+            ctx.fillRect(x + 8, y + 11, 5, 1.6);
+            ctx.textBaseline = 'middle';
+            ctx.fillText(s, x + 19, y + h / 2 + 1);
+            ctx.restore();
         }
 
         // Arrow showing where the robot faces at the start
@@ -1484,7 +1629,7 @@
                 panBy(pos.x - prev.x, pos.y - prev.y);
             } else if (gesture === 'drag') {
                 canvas.style.cursor = 'grabbing';
-                points[dragIndex] = toMap(pos);
+                points[dragIndex] = { ...points[dragIndex], ...toMap(pos) };
                 updateCursorReadout(pos);
                 draw();
             }
@@ -1967,7 +2112,7 @@
                 version: 2,
                 mapId: currentMat ? currentMat.id : null,
                 mapName: currentMat ? currentMat.name : null,
-                points: points.map(p => ({ u: +p.u.toFixed(6), v: +p.v.toFixed(6) })),
+                points: points.map(p => p.note ? { u: +p.u.toFixed(6), v: +p.v.toFixed(6), note: p.note } : { u: +p.u.toFixed(6), v: +p.v.toFixed(6) }),
                 startHeading,
                 mapWidth: mapWidthInput.value,
                 wheelDiameter: wheelDiameterInput.value,
@@ -1990,7 +2135,13 @@
                 if (!(await openMat(route.mapId, true))) missingMat = route.mapName || route.mapId;
             }
             // Routes saved before version 2 hold screen pixels: convert them as well as we can
-            points = route.version === 2 ? route.points : route.points.map(toMap);
+            points = (route.version === 2 ? route.points : route.points.map(toMap)).map((p, i) => {
+                const q = { u: p.u, v: p.v };
+                const n = route.points[i] && route.points[i].note;
+                if (typeof n === 'string' && n.trim()) q.note = n.trim().slice(0, 200);
+                return q;
+            });
+            editingNote = -1;
             startHeading = typeof route.startHeading === 'number' ? route.startHeading : null;
             if (route.mapWidth) mapWidthInput.value = route.mapWidth;
             if (route.wheelDiameter) wheelDiameterInput.value = route.wheelDiameter;
@@ -2144,6 +2295,7 @@
             const P = points.map(toPx);
             const scale = getScale();
             const out = [];
+            if (points[0] && points[0].note) out.push({ kind: 'note', value: points[0].note });
             for (let i = 0; i < P.length - 1; i++) {
                 const p1 = P[i], p2 = P[i + 1];
                 if (i > 0 || startHeading !== null) {
@@ -2152,6 +2304,7 @@
                 }
                 const mm = Math.hypot(p2.x - p1.x, p2.y - p1.y) * scale;
                 out.push({ kind: 'straight', value: Math.round(mm * 10) / 10 });
+                if (points[i + 1].note) out.push({ kind: 'note', value: points[i + 1].note });
             }
             return out;
         }
@@ -2210,7 +2363,9 @@
                 }
             };
 
-            const moveBlock = (cmd) => cmd.kind === 'straight'
+            const moveBlock = (cmd) => cmd.kind === 'note'
+                ? { type: 'blockComment', id: blockId(), fields: { FIELDNAME: cmd.value } }
+                : cmd.kind === 'straight'
                 ? {
                     type: 'blockDriveBaseMove', id: blockId(),
                     extraState: { optionLevel: 1 },
@@ -2274,7 +2429,10 @@
                 '',
                 '# The main program starts here.'
             ];
-            cmds.forEach(c => lines.push(c.kind === 'straight' ? `${D}.straight(${c.value})` : `${D}.turn(${c.value})`));
+            cmds.forEach(c => {
+                if (c.kind === 'note') c.value.split('\n').forEach(l => lines.push('# ' + l));
+                else lines.push(c.kind === 'straight' ? `${D}.straight(${c.value})` : `${D}.turn(${c.value})`);
+            });
             return lines.join('\n') + '\n';
         }
 
