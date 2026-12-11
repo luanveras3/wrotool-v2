@@ -830,6 +830,9 @@
         }
 
         function clampView() {
+            if (cssWidth < 2 || cssHeight < 2) return;
+            if (!Number.isFinite(view.cu)) view.cu = null;
+            if (!Number.isFinite(view.cv)) view.cv = null;
             const a = mapAspect();
             view.z = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, view.z));
             if (view.z <= MIN_ZOOM + 1e-6) { view.cu = null; view.cv = null; return; }
@@ -922,6 +925,8 @@
             dpr = window.devicePixelRatio || 1;
             cssWidth = mapContainer.clientWidth;
             cssHeight = mapContainer.clientHeight;
+            // Minimized or hidden: nothing to draw, and zero sizes would break the view maths
+            if (cssWidth < 2 || cssHeight < 2) return;
             canvas.width = Math.round(cssWidth * dpr);
             canvas.height = Math.round(cssHeight * dpr);
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
