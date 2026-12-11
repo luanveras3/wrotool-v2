@@ -503,24 +503,33 @@
             color: var(--space);
         }
 
-        /* Point names, matching the discs on the map */
-        .pt-badge {
-            display: inline-grid;
-            place-items: center;
-            min-width: 20px;
-            height: 20px;
-            padding: 0 5px;
-            margin-left: 2px;
-            border-radius: 999px;
-            background: var(--space);
-            border: 1.5px solid var(--ice);
-            color: var(--ice);
-            font-size: 11px;
-            font-weight: 700;
-            line-height: 1;
-            vertical-align: 1px;
+        /* Clickable steps and editable values */
+        #action-list li[data-flash] { cursor: pointer; }
+        #action-list li[data-flash]:hover { background: rgba(255, 255, 255, .03); }
+        .step-value[data-kind] {
+            cursor: text;
+            border-radius: 4px;
+            padding: 2px 4px;
+            margin: -2px -4px;
+            border-bottom: 1px dashed transparent;
         }
-        .pt-badge.start { background: var(--ice); color: var(--space); }
+        .step-value[data-kind]:hover { border-bottom-color: var(--steel); background: var(--hull); }
+        .step-value.editing { padding: 0; margin: 0; }
+        .value-input {
+            width: 92px;
+            height: 32px;
+            padding: 0 8px;
+            border: 1px solid var(--star);
+            border-radius: 4px;
+            background: var(--space);
+            color: var(--ice);
+            font-size: 18px;
+            font-weight: 600;
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+            user-select: text;
+        }
+        .value-input:focus { outline: none; }
 
         /* Notes in the route plan */
         #action-list li.step-start .step-label { color: var(--steel); }
@@ -1262,14 +1271,6 @@
             return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         }
 
-        // Point names shared by the map and the list: S for the start, then 1, 2, 3...
-        function pointName(i) {
-            return i === 0 ? 'S' : String(i);
-        }
-        function pointBadge(i) {
-            return `<span class="pt-badge${i === 0 ? ' start' : ''}">${pointName(i)}</span>`;
-        }
-
         function noteButton(i, key) {
             const hasNote = !!(points[i] && points[i][key]);
             const label = hasNote ? 'Edit note' : 'Add a note after this step';
@@ -1305,10 +1306,16 @@
             let html = '';
             let steps = 0;
             let totalMm = 0;
-            const row = (cls, icon, label, value, extra) => {
+            const row = (cls, icon, label, value, extra, attrs, edit) => {
                 steps++;
-                return `<li class="${cls}"><span class="step-no">${steps}</span>${icon}` +
-                    `<span class="step-label">${label}</span><span class="step-value">${value}</span>${extra || ''}</li>`;
+                let valueCell;
+                if (edit && editingValue && editingValue.kind === edit.kind && editingValue.index === edit.index) {
+                    valueCell = `<span class="step-value editing"><input type="text" inputmode="decimal" class="value-input" data-kind="${edit.kind}" data-index="${edit.index}" value="${edit.raw}" aria-label="New value"></span>`;
+                } else {
+                    valueCell = `<span class="step-value" ${edit ? `data-kind="${edit.kind}" data-index="${edit.index}" title="Click to type an exact value"` : ''}>${value}</span>`;
+                }
+                return `<li class="${cls}" ${attrs || ''}><span class="step-no">${steps}</span>${icon}` +
+                    `<span class="step-label">${label}</span>${valueCell}${extra || ''}</li>`;
             };
 
             if (!enough) {
@@ -1318,8 +1325,8 @@
                 html = `<li class="empty">${msg}</li>`;
             } else {
                 const scale = getScale();
-                html += `<li class="step-start"><span class="step-no"></span><span class="start-dot" aria-hidden="true"></span>` +
-                    `<span class="step-label">Start at ${pointBadge(0)}</span><span class="step-value"></span>${noteButton(0, 'note')}</li>` + noteRow(0, 'note');
+                html += `<li class="step-start" data-flash="point" data-index="0"><span class="step-no"></span><span class="start-dot" aria-hidden="true"></span>` +
+                    `<span class="step-label">Start</span><span class="step-value"></span>${noteButton(0, 'note')}</li>` + noteRow(0, 'note');
 
                 for (let i = 0; i < P.length - 1; i++) {
                     const p1 = P[i], p2 = P[i + 1];
@@ -1332,8 +1339,10 @@
                         if (Math.abs(angle) >= 0.05) {
                             const dir = angle >= 0 ? 'right' : 'left';
                             html += row('step-turn', ICONS[dir],
-                                `Turn ${dir} at ${pointBadge(i)}<small>${angle >= 0 ? '+' : '−'}${Math.abs(angle).toFixed(1)}°</small>`,
-                                `${Math.abs(angle).toFixed(1)}<small>°</small>`, noteButton(i, 'turnNote'));
+                                `Turn ${dir}<small>${angle >= 0 ? '+' : '−'}${Math.abs(angle).toFixed(1)}°</small>`,
+                                `${Math.abs(angle).toFixed(1)}<small>°</small>`, noteButton(i, 'turnNote'),
+                                `data-flash="point" data-index="${i}"`,
+                                { kind: 'turn', index: i, raw: Math.abs(angle).toFixed(1) });
                             turned = true;
                         }
                     }
@@ -1341,8 +1350,9 @@
                     if (turned || points[i].turnNote) html += noteRow(i, 'turnNote');
 
                     const d = formatDistance(distanceMm);
-                    html += row('step-move', ICONS.move, `Move to ${pointBadge(i + 1)}`, `${d.value}<small>${d.unit}</small>`,
-                        noteButton(i + 1, 'note'));
+                    html += row('step-move', ICONS.move, 'Move', `${d.value}<small>${d.unit}</small>`,
+                        noteButton(i + 1, 'note'), `data-flash="segment" data-index="${i}"`,
+                        { kind: 'move', index: i, raw: d.value });
                     html += noteRow(i + 1, 'note');
                 }
             }
@@ -1401,6 +1411,126 @@
             commitNote(e.target, !e.target.dataset.cancel);
         });
 
+        // --- EDIT VALUES IN THE LIST AND FLASH STEPS ON THE MAP ---
+        let editingValue = null;   // { kind: 'move' | 'turn', index }
+        let flash = null;          // { kind: 'point' | 'segment', index, start }
+        const FLASH_MS = 1600;
+        const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        function parseNumber(s) {
+            const n = parseFloat(String(s).trim().replace(',', '.'));
+            return Number.isFinite(n) ? n : null;
+        }
+
+        // Change the length of move i (point i to i+1). Everything after it shifts along,
+        // like changing one straight() in a robot program.
+        function setMoveLength(i, mm) {
+            const a = points[i], b = points[i + 1];
+            const cur = Math.hypot(b.u - a.u, b.v - a.v);
+            if (!(cur > 1e-9) || !(mm > 0)) return false;
+            const k = (mm / mmPerMapWidth()) / cur;
+            const du = (b.u - a.u) * (k - 1), dv = (b.v - a.v) * (k - 1);
+            for (let j = i + 1; j < points.length; j++) {
+                points[j] = { ...points[j], u: points[j].u + du, v: points[j].v + dv };
+            }
+            return true;
+        }
+
+        // Change the turn at point i. Everything after it rotates around that point,
+        // like changing one turn() in a robot program.
+        function setTurnAngle(i, deg) {
+            const M = points.map(p => ({ x: p.u, y: p.v }));
+            const cur = turnAt(i > 0 ? M[i - 1] : null, M[i], M[i + 1]);
+            const delta = normalizeDeg(deg - cur) * Math.PI / 180;
+            if (Math.abs(delta) < 1e-9) return false;
+            const c = points[i], cos = Math.cos(delta), sin = Math.sin(delta);
+            for (let j = i + 1; j < points.length; j++) {
+                const x = points[j].u - c.u, y = points[j].v - c.v;
+                points[j] = { ...points[j], u: c.u + x * cos - y * sin, v: c.v + x * sin + y * cos };
+            }
+            return true;
+        }
+
+        function commitValue(input, keep) {
+            const kind = input.dataset.kind;
+            const i = Number(input.dataset.index);
+            const value = parseNumber(input.value);
+            editingValue = null;
+            if (!keep || value === null) { draw(); return; }
+
+            if (kind === 'move') {
+                let mm = value;
+                if (calculationModeSelect.value === 'rotations') {
+                    mm = value * (parseFloat(wheelDiameterInput.value) || 1) * Math.PI;
+                }
+                change(() => setMoveLength(i, Math.abs(mm)));
+            } else if (kind === 'turn') {
+                // A plain number keeps the current direction; + or - sets it (+ = right)
+                const M = points.map(p => ({ x: p.u, y: p.v }));
+                const cur = turnAt(i > 0 ? M[i - 1] : null, M[i], M[i + 1]);
+                const signed = /^\s*[+-]/.test(input.value) ? value : Math.abs(value) * (cur < 0 ? -1 : 1);
+                change(() => setTurnAngle(i, normalizeDeg(signed)));
+            }
+            flashStep(kind === 'move' ? 'segment' : 'point', i);
+        }
+
+        function flashStep(kind, index) {
+            flash = { kind, index, start: performance.now() };
+            const tick = () => {
+                if (!flash) return;
+                if (performance.now() - flash.start > FLASH_MS) { flash = null; draw(); return; }
+                draw();
+                if (!reduceMotion) requestAnimationFrame(tick);
+            };
+            if (reduceMotion) { draw(); setTimeout(() => { flash = null; draw(); }, FLASH_MS); }
+            else requestAnimationFrame(tick);
+        }
+
+        // Drawn under the route: a gold glow on the step that was clicked
+        function drawFlash(P) {
+            if (!flash) return;
+            const t = (performance.now() - flash.start) / FLASH_MS;
+            // three pulses, fading out
+            const pulse = reduceMotion ? 0.8 : (0.55 + 0.45 * Math.cos(t * Math.PI * 6)) * (1 - t * 0.5);
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, pulse);
+            ctx.strokeStyle = GOLD;
+            ctx.fillStyle = GOLD;
+            ctx.lineCap = 'round';
+            if (flash.kind === 'segment' && P[flash.index] && P[flash.index + 1]) {
+                const a = P[flash.index], b = P[flash.index + 1];
+                ctx.lineWidth = 16;
+                ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+            } else if (flash.kind === 'point' && P[flash.index]) {
+                const p = P[flash.index];
+                ctx.beginPath(); ctx.arc(p.x, p.y, 20, 0, Math.PI * 2); ctx.fill();
+            }
+            ctx.restore();
+        }
+
+        actionList.addEventListener('click', (e) => {
+            if (e.target.closest('.note-btn, li.step-note, .value-input')) return;
+            const li = e.target.closest('li[data-flash]');
+            if (!li) return;
+            const value = e.target.closest('.step-value[data-kind]');
+            if (value) {
+                editingValue = { kind: value.dataset.kind, index: Number(value.dataset.index) };
+                draw();
+                const input = actionList.querySelector('.value-input');
+                if (input) { input.focus(); input.select(); }
+            }
+            flashStep(li.dataset.flash, Number(li.dataset.index));
+        });
+        actionList.addEventListener('keydown', (e) => {
+            if (!e.target.classList.contains('value-input')) return;
+            if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); }
+            else if (e.key === 'Escape') { e.preventDefault(); e.target.dataset.cancel = '1'; e.target.blur(); }
+        });
+        actionList.addEventListener('focusout', (e) => {
+            if (!e.target.classList.contains('value-input')) return;
+            commitValue(e.target, !e.target.dataset.cancel);
+        });
+
         // --- CANVAS DRAWING ---
         let dragIndex = -1;
 
@@ -1416,6 +1546,7 @@
             updateActionList();
             if (P.length < 1) return;
 
+            drawFlash(P);
             for (let i = 0; i < P.length - 1; i++) drawSegment(P[i], P[i + 1], false);
             if (mousePos && dragIndex < 0 && !pointers.size) drawSegment(P[P.length - 1], mousePos, true);
 
@@ -1435,7 +1566,6 @@
             });
 
             for (let i = 0; i < P.length - 1; i++) drawLabel(P[i], P[i + 1], i > 0 ? P[i - 1] : null, false);
-            P.forEach((p, i) => drawPointNumber(p, i, P));
             P.forEach((p, i) => {
                 const n = [points[i].note, points[i].turnNote].filter(Boolean).join(' / ');
                 if (n) drawNoteBadge(p, n);
@@ -1444,36 +1574,6 @@
                 const n = P.length;
                 drawLabel(P[n - 1], mousePos, n > 1 ? P[n - 2] : null, true);
             }
-        }
-
-        // Point name (S, 1, 2...) in a small disc, placed away from the route lines
-        function drawPointNumber(p, i, P) {
-            // Put the disc on the side opposite to the segments around the point
-            let ax = 0, ay = 0;
-            [P[i - 1], P[i + 1]].forEach(q => {
-                if (!q) return;
-                const d = Math.hypot(q.x - p.x, q.y - p.y) || 1;
-                ax += (q.x - p.x) / d; ay += (q.y - p.y) / d;
-            });
-            let len = Math.hypot(ax, ay);
-            if (len < 0.2) { ax = -1; ay = 1; len = Math.SQRT2; } // straight line through: bottom left
-            const off = 19;
-            const x = p.x - ax / len * off, y = p.y - ay / len * off;
-            const label = pointName(i);
-            ctx.save();
-            ctx.beginPath();
-            ctx.arc(x, y, 10, 0, Math.PI * 2);
-            ctx.fillStyle = i === 0 ? '#ffffff' : NAVY;
-            ctx.fill();
-            ctx.lineWidth = 2;
-            ctx.strokeStyle = i === 0 ? NAVY : '#ffffff';
-            ctx.stroke();
-            ctx.font = `700 11px ${FONT}`;
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillStyle = i === 0 ? NAVY : '#ffffff';
-            ctx.fillText(label, x, y + 0.5);
-            ctx.restore();
         }
 
         // Small gold tag with the note text, next to its point
