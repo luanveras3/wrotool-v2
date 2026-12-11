@@ -515,9 +515,9 @@
             cursor: pointer;
         }
         .dir-btn:hover { border-color: var(--steel); background: var(--hull); }
-        .dir-btn.reverse { color: var(--star); border-color: rgba(245, 183, 0, .5); }
+        .dir-btn.reverse { color: #ff4d56; border-color: rgba(229, 35, 46, .6); }
         .dir-btn .step-icon { width: 20px; height: 20px; color: inherit; }
-        #action-list li.step-reverse .step-label { color: var(--star); }
+        #action-list li.step-reverse .step-label { color: #ff4d56; }
 
         /* Clickable steps and editable values */
         #action-list li[data-flash] { cursor: pointer; }
@@ -1075,6 +1075,7 @@
 
         const NAVY = '#001738';
         const GOLD = '#f5b700';
+        const REVERSE_RED = '#e5232e';
         const FONT = "'Saira', 'Segoe UI', system-ui, sans-serif";
 
         // Route state. Points are stored relative to the map image (see toMap).
@@ -1681,11 +1682,11 @@
                 ctx.lineWidth = 2;
                 ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
             } else if (isReverse) {
-                // Reverse moves: gold dashes on a navy band, the same gold as "Reverse" in the list
-                ctx.strokeStyle = NAVY;
+                // Reverse moves: red dashes on a white band, the same red as "Reverse" in the list
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.95)';
                 ctx.lineWidth = 8;
                 ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
-                ctx.strokeStyle = GOLD;
+                ctx.strokeStyle = REVERSE_RED;
                 ctx.lineWidth = 4;
                 ctx.lineCap = 'butt';
                 ctx.setLineDash([10, 6]);
@@ -1731,15 +1732,14 @@
             if (ctx.roundRect) ctx.roundRect(-w / 2, -h / 2, w, h, 5);
             else ctx.rect(-w / 2, -h / 2, w, h);
             const rev = segReverse(j) && !isPreview;
-            ctx.fillStyle = isPreview ? 'rgba(0, 23, 56, 0.78)' : (rev ? GOLD : NAVY);
+            ctx.fillStyle = isPreview ? 'rgba(0, 23, 56, 0.78)' : (rev ? REVERSE_RED : NAVY);
             ctx.fill();
-            if (rev) { ctx.lineWidth = 1.5; ctx.strokeStyle = NAVY; ctx.stroke(); }
 
             ctx.textBaseline = 'middle';
             ctx.textAlign = 'left';
-            ctx.fillStyle = rev ? NAVY : '#ffffff';
+            ctx.fillStyle = '#ffffff';
             ctx.fillText(distText, -w / 2 + padX, 1);
-            ctx.fillStyle = rev ? NAVY : GOLD;
+            ctx.fillStyle = rev ? '#ffffff' : GOLD;
             ctx.fillText(angleText, -w / 2 + padX + w1 + gap, 1);
             ctx.restore();
         }
