@@ -1,0 +1,1898 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>AstroGenius WRO Tool</title>
+
+    <meta name="description" content="AstroGenius WRO Tool: plan routes on the WRO field mat and get the distances and turn angles for your robot.">
+    <meta name="keywords" content="WRO,World Robot Olympiad,AstroGenius,robotics,RoboMission,Pybricks,distance,route,map">
+    <meta name="author" content="Luan Veras - AstroGenius Robotics Team">
+    <meta property="og:title" content="AstroGenius WRO Tool">
+    <meta property="og:type" content="website">
+    <meta property="og:description" content="Plan routes on the WRO field mat and get the distances and turn angles for your robot.">
+    <meta property="og:site_name" content="AstroGenius Robotics Team">
+    <meta name="theme-color" content="#001738">
+    <meta http-equiv="X-UA-Compatible" content="IE=Edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="data:image/png;base64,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">
+
+    <!-- Installable app that keeps working offline -->
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="WRO Tool">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+    <!-- PDF.js (renders PDF maps) is loaded from vendor/ only when a PDF is opened -->
+
+    <style>
+        /* Saira: same squared, technical letterforms as the AstroGenius wordmark (SIL OFL, see fonts/OFL.txt) */
+        @font-face {
+            font-family: 'Saira';
+            src: url('fonts/saira-latin.woff2') format('woff2');
+            font-weight: 100 900;
+            font-stretch: 50% 125%;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        :root {
+            /* AstroGenius palette */
+            --space: #001738;        /* Team navy, from the logo */
+            --hull: #072450;         /* Raised navy surfaces */
+            --hull-line: #1a3866;    /* Hairlines on navy */
+            --steel: #8796b3;        /* Secondary text on navy */
+            --ice: #eaf0fa;          /* Primary text on navy */
+            --star: #f5b700;         /* Gold from the logo stars */
+            --star-deep: #c99600;    /* Gold, pressed */
+            --stage: #dfe5ee;        /* Behind the field mat */
+            --danger: #ff6b5e;
+
+            --font: 'Saira', 'Segoe UI', system-ui, sans-serif;
+            --radius-s: 6px;
+            --radius-m: 10px;
+            --sidebar: 360px;
+            --topbar: 72px;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; }
+
+        html, body { height: 100%; }
+
+        body {
+            margin: 0;
+            font-family: var(--font);
+            font-size: 15px;
+            line-height: 1.45;
+            background: var(--space);
+            color: var(--ice);
+            overflow: hidden;
+            user-select: none;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        button, input, select { font: inherit; color: inherit; }
+
+        :focus-visible {
+            outline: 2px solid var(--star);
+            outline-offset: 2px;
+        }
+
+        /* ---------- Top bar ---------- */
+        #topbar {
+            height: var(--topbar);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 0 20px 0 16px;
+            border-bottom: 1px solid var(--hull-line);
+        }
+
+        #astrogenius-logo {
+            height: 50px;
+            width: 50px;
+            border-radius: 50%;
+            background: #fff;
+            padding: 2px;
+            flex-shrink: 0;
+        }
+
+        .brand { display: flex; flex-direction: column; line-height: 1.05; }
+
+        .brand h1 {
+            margin: 0;
+            font-size: 24px;
+            font-weight: 700;
+            font-stretch: 112%;
+            letter-spacing: 0.01em;
+        }
+
+        .brand h1 span { color: var(--star); }
+
+        .brand small {
+            color: var(--steel);
+            font-size: 13px;
+            font-stretch: 100%;
+        }
+
+        .topbar-actions {
+            margin-left: auto;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            height: 40px;
+            padding: 0 16px;
+            border-radius: var(--radius-s);
+            border: 1px solid var(--hull-line);
+            background: var(--hull);
+            color: var(--ice);
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background-color .15s, border-color .15s;
+        }
+        .btn:hover { border-color: var(--steel); }
+        .btn svg { width: 18px; height: 18px; flex-shrink: 0; }
+
+        .btn-primary {
+            background: var(--star);
+            border-color: var(--star);
+            color: var(--space);
+        }
+        .btn-primary:hover { background: #ffc61f; border-color: #ffc61f; }
+        .btn-primary:active { background: var(--star-deep); }
+
+        .btn-ghost { background: transparent; }
+
+        /* Visually hidden but still a real, focusable file input */
+        .file-input {
+            position: absolute;
+            width: 1px; height: 1px;
+            margin: -1px; padding: 0;
+            overflow: hidden;
+            clip: rect(0 0 0 0);
+            border: 0;
+        }
+        .file-input:focus-visible + .btn {
+            outline: 2px solid var(--star);
+            outline-offset: 2px;
+        }
+
+        /* ---------- Layout ---------- */
+        #center {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) var(--sidebar);
+            height: calc(100vh - var(--topbar));
+        }
+
+        #main-content {
+            display: flex;
+            flex-direction: column;
+            padding: 18px;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        #map-container {
+            flex: 1;
+            position: relative;
+            min-height: 0;
+            border-radius: var(--radius-m);
+            overflow: hidden;
+            background-color: var(--stage);
+            background-image:
+                linear-gradient(rgba(0, 23, 56, .06) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 23, 56, .06) 1px, transparent 1px);
+            background-size: 24px 24px;
+            box-shadow: 0 0 0 1px var(--hull-line), 0 24px 60px -24px rgba(0, 0, 0, .6);
+        }
+
+        .map {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: none;
+        }
+        /* The map is drawn on the canvas (for zoom and pan); the image is only its source */
+        .map.active.loaded { display: none; }
+
+        #canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            cursor: crosshair;
+            touch-action: none;
+        }
+
+        .map-tools {
+            position: absolute;
+            right: 12px;
+            bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 2px;
+            padding: 4px;
+            border-radius: var(--radius-m);
+            background: var(--space);
+            box-shadow: 0 8px 24px -8px rgba(0, 23, 56, .6);
+        }
+        .map-tools button {
+            width: 38px; height: 38px;
+            display: grid; place-items: center;
+            border: none; border-radius: var(--radius-s);
+            background: transparent;
+            color: var(--ice);
+            cursor: pointer;
+        }
+        .map-tools button:hover:not(:disabled) { background: var(--hull); }
+        .map-tools button:disabled { color: var(--hull-line); cursor: default; }
+        .map-tools svg { width: 20px; height: 20px; }
+        #zoom-level {
+            min-width: 46px;
+            text-align: center;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--steel);
+            font-variant-numeric: tabular-nums;
+        }
+        .tools-sep { width: 1px; height: 22px; background: var(--hull-line); margin: 0 4px; }
+
+        #lineX, #lineY {
+            position: absolute;
+            background: rgba(0, 23, 56, .35);
+            display: none;
+            pointer-events: none;
+        }
+        #lineX { left: 0; right: 0; height: 1px; }
+        #lineY { top: 0; bottom: 0; width: 1px; }
+
+        /* Empty state */
+        #empty-state {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+        }
+        #empty-state.hidden { display: none; }
+        .empty-card {
+            pointer-events: auto;
+            text-align: center;
+            color: var(--space);
+            max-width: 340px;
+            padding: 28px;
+        }
+        .empty-card svg { width: 44px; height: 44px; color: var(--space); opacity: .55; }
+        .empty-card h2 {
+            margin: 10px 0 4px;
+            font-size: 22px;
+            font-weight: 700;
+            font-stretch: 110%;
+        }
+        .empty-card p { margin: 0 0 18px; color: #4a5b78; }
+        .empty-card .btn { margin: 0 auto; }
+
+        /* Status bar under the map */
+        #statusbar {
+            display: flex;
+            gap: 22px;
+            align-items: center;
+            color: var(--steel);
+            font-size: 13px;
+            min-height: 20px;
+            padding: 0 4px;
+        }
+        #statusbar b {
+            color: var(--ice);
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+        }
+        #file-name {
+            margin-left: auto;
+            max-width: 40%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        /* ---------- Sidebar ---------- */
+        #center-bar {
+            border-left: 1px solid var(--hull-line);
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+            overflow-y: auto;
+        }
+
+        .panel {
+            padding: 18px 20px;
+            border-bottom: 1px solid var(--hull-line);
+        }
+
+        .panel h3 {
+            margin: 0 0 12px;
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--ice);
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+        }
+        .panel h3 .hint { font-weight: 400; color: var(--steel); font-size: 13px; }
+
+        /* Route readout: the signature element */
+        #action-list-section {
+            flex: 1 0 auto;
+            display: flex;
+            flex-direction: column;
+            min-height: 260px;
+        }
+
+        .total {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+        .total-value {
+            font-size: 52px;
+            line-height: 1;
+            font-weight: 700;
+            font-stretch: 90%;
+            color: var(--star);
+            font-variant-numeric: tabular-nums;
+            letter-spacing: -0.01em;
+        }
+        .total-unit { color: var(--ice); font-size: 18px; font-weight: 500; }
+        .total-meta { margin-left: auto; color: var(--steel); font-size: 13px; text-align: right; }
+
+        #action-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            flex: 1;
+            overflow-y: auto;
+            max-height: 38vh;
+        }
+
+        #action-list li {
+            display: grid;
+            grid-template-columns: 28px 26px 1fr auto;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 2px;
+            border-top: 1px solid var(--hull-line);
+            font-variant-numeric: tabular-nums;
+        }
+        #action-list li:first-child { border-top: none; }
+
+        #action-list li.empty {
+            display: block;
+            color: var(--steel);
+            padding: 10px 2px;
+        }
+
+        .step-no { color: var(--steel); font-size: 13px; }
+        .step-icon { width: 22px; height: 22px; color: var(--steel); }
+        .step-move .step-icon { color: var(--ice); }
+        .step-label { color: var(--ice); }
+        .step-label small { color: var(--steel); font-size: 13px; margin-left: 4px; }
+        .step-value { font-size: 20px; font-weight: 600; font-stretch: 95%; text-align: right; }
+        .step-value small { font-size: 13px; color: var(--steel); font-weight: 400; margin-left: 2px; }
+        .step-turn .step-value { color: var(--star); }
+
+        /* Setup controls */
+        .field { margin-bottom: 14px; }
+        .field:last-child { margin-bottom: 0; }
+
+        .field label, .field .field-label {
+            display: block;
+            font-size: 13px;
+            color: var(--steel);
+            margin-bottom: 6px;
+        }
+
+        .input-wrap { position: relative; }
+        .input-wrap input {
+            width: 100%;
+            height: 42px;
+            padding: 0 44px 0 12px;
+            border-radius: var(--radius-s);
+            border: 1px solid var(--hull-line);
+            background: var(--hull);
+            font-size: 17px;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+            user-select: text;
+        }
+        .input-wrap input:hover { border-color: var(--steel); }
+        .input-wrap input:focus { outline: none; border-color: var(--star); }
+        .input-wrap .unit {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--steel);
+            font-size: 13px;
+            pointer-events: none;
+        }
+
+        .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+        /* Native select kept for the logic, styled as a segmented control */
+        #calculation-mode { display: none; }
+        .segmented {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            padding: 3px;
+            border-radius: var(--radius-s);
+            background: var(--hull);
+            border: 1px solid var(--hull-line);
+        }
+        .segmented button {
+            height: 34px;
+            border: none;
+            border-radius: 4px;
+            background: transparent;
+            color: var(--steel);
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .segmented button[aria-pressed="true"] {
+            background: var(--ice);
+            color: var(--space);
+        }
+
+        /* Field mats */
+        .official-row { display: grid; grid-template-columns: 86px minmax(0, 1fr); gap: 8px; margin-top: 8px; }
+        #season-select {
+            height: 42px;
+            padding: 0 10px;
+            border-radius: var(--radius-s);
+            border: 1px solid var(--hull-line);
+            background: var(--hull);
+            color: var(--ice);
+            font-weight: 600;
+            font-size: 15px;
+        }
+        .segmented.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .segmented.three button { padding: 0 4px; }
+        .btn-wide { width: 100%; }
+        .note {
+            margin: 10px 0 0;
+            padding: 10px 12px;
+            border-radius: var(--radius-s);
+            background: rgba(245, 183, 0, .1);
+            border: 1px solid rgba(245, 183, 0, .35);
+            color: var(--ice);
+            font-size: 13px;
+            line-height: 1.5;
+        }
+        .note a, .note .inline-link { color: var(--star); font-weight: 600; text-decoration: underline; cursor: pointer; }
+
+        #my-mats { list-style: none; margin: 0; padding: 0; max-height: 170px; overflow-y: auto; }
+        #my-mats li { display: flex; align-items: center; gap: 6px; border-top: 1px solid var(--hull-line); }
+        #my-mats li:first-child { border-top: none; }
+        #my-mats li.empty { color: var(--steel); font-size: 13px; padding: 6px 0; border: none; }
+        .mat-open {
+            flex: 1;
+            min-width: 0;
+            text-align: left;
+            height: 38px;
+            padding: 0 8px;
+            border: none;
+            border-radius: 4px;
+            background: transparent;
+            color: var(--ice);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .mat-open:hover { background: var(--hull); }
+        #my-mats li.current .mat-open { color: var(--star); font-weight: 600; }
+        #my-mats li.current .mat-open::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--star); margin-right: 8px; vertical-align: middle; }
+        .mat-delete {
+            flex-shrink: 0;
+            width: 32px; height: 32px;
+            border: none; border-radius: 4px;
+            background: transparent;
+            color: var(--steel);
+            cursor: pointer;
+            display: grid; place-items: center;
+        }
+        .mat-delete:hover { color: var(--danger); background: var(--hull); }
+        .mat-delete svg { width: 16px; height: 16px; }
+
+        /* Saved routes */
+        #saved-routes-list {
+            list-style: none;
+            padding: 0;
+            margin: 0 0 14px;
+            max-height: 160px;
+            overflow-y: auto;
+        }
+        #saved-routes-list li {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 8px 0;
+            border-top: 1px solid var(--hull-line);
+            font-size: 14px;
+        }
+        #saved-routes-list li:first-child { border-top: none; }
+        #saved-routes-list li.empty { color: var(--steel); }
+        #saved-routes-list li span {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        #saved-routes-list .load-route-btn {
+            flex-shrink: 0;
+            height: 30px;
+            padding: 0 12px;
+            border-radius: 4px;
+            border: 1px solid var(--hull-line);
+            background: transparent;
+            color: var(--ice);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        #saved-routes-list .load-route-btn:hover { border-color: var(--star); color: var(--star); }
+
+        .route-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+        .route-actions .btn { padding: 0 8px; }
+        #export-route-btn:disabled { color: var(--steel); cursor: not-allowed; border-color: var(--hull-line); }
+        .segmented.five { grid-template-columns: 1.6fr repeat(4, minmax(0, 1fr)); }
+        .segmented.five button { display: grid; place-items: center; }
+        .segmented.five svg { width: 18px; height: 18px; }
+
+        #save-route-btn:disabled {
+            background: var(--hull);
+            border-color: var(--hull-line);
+            color: var(--steel);
+            cursor: not-allowed;
+        }
+
+        #delete-all-routes-btn { color: var(--danger); background: transparent; }
+        #delete-all-routes-btn:hover { border-color: var(--danger); }
+
+        .credit {
+            margin-top: auto;
+            padding: 14px 20px;
+            color: var(--steel);
+            font-size: 12px;
+        }
+
+        /* ---------- Small screens ---------- */
+        @media (max-width: 900px) {
+            body { overflow: auto; }
+            #center { grid-template-columns: 1fr; height: auto; }
+            #main-content { height: auto; padding: 12px; }
+            #map-container { flex: none; aspect-ratio: 2362 / 1143; }
+            #center-bar { border-left: none; border-top: 1px solid var(--hull-line); }
+            #action-list { max-height: none; }
+            .brand small { display: none; }
+            .btn-label { display: none; }
+            .btn { padding: 0 12px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * { transition: none !important; }
+        }
+    </style>
+</head>
+
+<body>
+    <header id="topbar">
+        <img src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB3aWR0aD0iNDM3LjY3OCIgaGVpZ2h0PSI0MjcuMjkiIHZpZXdCb3g9IjAgMCA0MzcuNjc4IDQyNy4yOSI+CjxkZWZzPgo8Zz4KPGcgaWQ9ImdseXBoLTAtMCI+CjxwYXRoIGQ9Ik0gMS41MTU2MjUgLTEuNzk2ODc1IEwgLTE1LjUxNTYyNSAtMTYuMTI1IEMgLTE2LjMyODEyNSAtMTYuODAwNzgxIC0xNi44OTQ1MzEgLTE3LjYyNSAtMTcuMjE4NzUgLTE4LjU5Mzc1IEMgLTE3LjUzOTA2MiAtMTkuNTcwMzEyIC0xNy42MDE1NjIgLTIwLjU3ODEyNSAtMTcuNDA2MjUgLTIxLjYwOTM3NSBDIC0xNy4yMDcwMzEgLTIyLjY0MDYyNSAtMTYuNzY1NjI1IC0yMy41NjY0MDYgLTE2LjA3ODEyNSAtMjQuMzkwNjI1IEwgLTUuMDc4MTI1IC0zNy40Njg3NSBDIC00LjM2NzE4OCAtMzguMzEyNSAtMy41MjM0MzggLTM4LjkxMDE1NiAtMi41NDY4NzUgLTM5LjI2NTYyNSBDIC0xLjU3ODEyNSAtMzkuNjE3MTg4IC0wLjU4MjAzMSAtMzkuNzIyNjU2IDAuNDM3NSAtMzkuNTc4MTI1IEMgMS40NTcwMzEgLTM5LjQ0MTQwNiAyLjM3NSAtMzkuMDM1MTU2IDMuMTg3NSAtMzguMzU5Mzc1IEwgMjAuMjE4NzUgLTI0LjAzMTI1IEwgMTYuMTQwNjI1IC0xOS4xODc1IEwgOS4yMzQzNzUgLTI0Ljk4NDM3NSBMIC0xLjM3NSAtMTIuMzc1IEwgNS41MzEyNSAtNi41NzgxMjUgWiBNIC02LjAxNTYyNSAtMTYuMjk2ODc1IEwgNC41OTM3NSAtMjguOTA2MjUgTCAtMC42NDA2MjUgLTMzLjMxMjUgTCAtMTEuMjUgLTIwLjcwMzEyNSBaIE0gLTYuMDE1NjI1IC0xNi4yOTY4NzUgIi8+CjwvZz4KPGcgaWQ9ImdseXBoLTEtMCI+CjxwYXRoIGQ9Ik0gNi40MDYyNSAtNS4wMzEyNSBDIDUuNTYyNSAtNC4zNzUgNC42MTcxODggLTMuOTY4NzUgMy41NzgxMjUgLTMuODEyNSBDIDIuNTM1MTU2IC0zLjY1NjI1IDEuNTMxMjUgLTMuNzUzOTA2IDAuNTYyNSAtNC4xMDkzNzUgQyAtMC4zOTQ1MzEgLTQuNDcyNjU2IC0xLjE5MTQwNiAtNS4wNTQ2ODggLTEuODI4MTI1IC01Ljg1OTM3NSBMIC0zLjQ1MzEyNSAtNy45MjE4NzUgTCAxLjQ2ODc1IC0xMS43OTY4NzUgTCAyLjg5MDYyNSAtOS45ODQzNzUgTCAxNS44MjgxMjUgLTIwLjE1NjI1IEwgMTIuNzk2ODc1IC0yNC4wMTU2MjUgTCAtMC4zNzUgLTEzLjY1NjI1IEMgLTEuMjE4NzUgLTEzIC0yLjE1NjI1IC0xMi41ODU5MzggLTMuMTg3NSAtMTIuNDIxODc1IEMgLTQuMjI2NTYyIC0xMi4yNjU2MjUgLTUuMjI2NTYyIC0xMi4zNTkzNzUgLTYuMTg3NSAtMTIuNzAzMTI1IEMgLTcuMTQ0NTMxIC0xMy4wNTQ2ODggLTcuOTUzMTI1IC0xMy42NDg0MzggLTguNjA5Mzc1IC0xNC40ODQzNzUgTCAtMTIuMDMxMjUgLTE4Ljg0Mzc1IEMgLTEyLjY4NzUgLTE5LjY3NTc4MSAtMTMuMDcwMzEyIC0yMC41OTc2NTYgLTEzLjE4NzUgLTIxLjYwOTM3NSBDIC0xMy4zMDA3ODEgLTIyLjYyODkwNiAtMTMuMTU2MjUgLTIzLjYyNSAtMTIuNzUgLTI0LjU5Mzc1IEMgLTEyLjM1MTU2MiAtMjUuNTcwMzEyIC0xMS43MzQzNzUgLTI2LjM5MDYyNSAtMTAuODkwNjI1IC0yNy4wNDY4NzUgTCAyLjU3ODEyNSAtMzcuNjQwNjI1IEMgMy40MjE4NzUgLTM4LjI5Njg3NSA0LjM1MTU2MiAtMzguNjk1MzEyIDUuMzc1IC0zOC44NDM3NSBDIDYuNDA2MjUgLTM5IDcuNDA2MjUgLTM4LjkwNjI1IDguMzc1IC0zOC41NjI1IEMgOS4zNTE1NjIgLTM4LjIyNjU2MiAxMC4xNzE4NzUgLTM3LjY0NDUzMSAxMC44MjgxMjUgLTM2LjgxMjUgTCAxMi40Mzc1IC0zNC43NSBMIDcuNDM3NSAtMzAuODI4MTI1IEwgNi4wMzEyNSAtMzIuNjQwNjI1IEwgLTYuOTA2MjUgLTIyLjQ2ODc1IEwgLTMuODc1IC0xOC42MDkzNzUgTCA5LjM1OTM3NSAtMjkuMDE1NjI1IEMgMTAuMjAzMTI1IC0yOS42NzE4NzUgMTEuMTMyODEyIC0zMC4wNzAzMTIgMTIuMTU2MjUgLTMwLjIxODc1IEMgMTMuMTg3NSAtMzAuMzc1IDE0LjE4NzUgLTMwLjI4MTI1IDE1LjE1NjI1IC0yOS45Mzc1IEMgMTYuMTMyODEyIC0yOS42MDE1NjIgMTYuOTUzMTI1IC0yOS4wMTk1MzEgMTcuNjA5Mzc1IC0yOC4xODc1IEwgMjEuMDMxMjUgLTIzLjgyODEyNSBDIDIxLjY2NDA2MiAtMjMuMDIzNDM4IDIyLjAzNTE1NiAtMjIuMTAxNTYyIDIyLjE0MDYyNSAtMjEuMDYyNSBDIDIyLjI0MjE4OCAtMjAuMDMxMjUgMjIuMTAxNTYyIC0xOS4wMzEyNSAyMS43MTg3NSAtMTguMDYyNSBDIDIxLjMzMjAzMSAtMTcuMDkzNzUgMjAuNzE4NzUgLTE2LjI4MTI1IDE5Ljg3NSAtMTUuNjI1IFogTSA2LjQwNjI1IC01LjAzMTI1ICIvPgo8L2c+CjxnIGlkPSJnbHlwaC0yLTAiPgo8cGF0aCBkPSJNIDEwLjg0Mzc1IC01LjU2MjUgTCAwLjgyODEyNSAtMjUuMDc4MTI1IEwgLTkuMjk2ODc1IC0xOS44OTA2MjUgTCAtMTIuMDc4MTI1IC0yNS4yODEyNSBMIDEzLjc4MTI1IC0zOC41NjI1IEwgMTYuNTYyNSAtMzMuMTcxODc1IEwgNi40MjE4NzUgLTI3Ljk1MzEyNSBMIDE2LjQzNzUgLTguNDM3NSBaIE0gMTAuODQzNzUgLTUuNTYyNSAiLz4KPC9nPgo8ZyBpZD0iZ2x5cGgtMy0wIj4KPHBhdGggZD0iTSAyMy44MTI1IC03LjAxNTYyNSBMIDEyLjk4NDM3NSAtMTMuOTIxODc1IEwgMjAuODU5Mzc1IC0xNi4yNSBMIDI5LjQzNzUgLTEwLjgyODEyNSBMIDMwLjAxNTYyNSAtOC44NDM3NSBaIE0gMi4xNzE4NzUgLTAuNjQwNjI1IEwgLTUuNzM0Mzc1IC0yNy40Njg3NSBMIDE2LjM3NSAtMzMuOTg0Mzc1IEMgMTcuNDM3NSAtMzQuMjk2ODc1IDE4LjQ3MjY1NiAtMzQuMzI4MTI1IDE5LjQ4NDM3NSAtMzQuMDc4MTI1IEMgMjAuNDkyMTg4IC0zMy44MzU5MzggMjEuMzgyODEyIC0zMy4zNzUgMjIuMTU2MjUgLTMyLjY4NzUgQyAyMi45Mzc1IC0zMiAyMy40NzI2NTYgLTMxLjE1NjI1IDIzLjc2NTYyNSAtMzAuMTU2MjUgTCAyNS44MTI1IC0yMy4yMTg3NSBDIDI2LjEwMTU2MiAtMjIuMjI2NTYyIDI2LjEwOTM3NSAtMjEuMjI2NTYyIDI1LjgyODEyNSAtMjAuMjE4NzUgQyAyNS41NTQ2ODggLTE5LjIxODc1IDI1LjA2MjUgLTE4LjM0Mzc1IDI0LjM0Mzc1IC0xNy41OTM3NSBDIDIzLjYyNSAtMTYuODQzNzUgMjIuNzM0Mzc1IC0xNi4zMTI1IDIxLjY3MTg3NSAtMTYgTCA1LjU3ODEyNSAtMTEuMjAzMTI1IEwgOC4xNzE4NzUgLTIuNDA2MjUgWiBNIDMuODU5Mzc1IC0xNy4wNjI1IEwgMTkuNjU2MjUgLTIxLjcxODc1IEwgMTcuNzY1NjI1IC0yOC4xMDkzNzUgTCAxLjk2ODc1IC0yMy40NTMxMjUgWiBNIDMuODU5Mzc1IC0xNy4wNjI1ICIvPgo8L2c+CjxnIGlkPSJnbHlwaC00LTAiPgo8cGF0aCBkPSJNIDguMTI1IC0wLjc2NTYyNSBDIDcuMDUwNzgxIC0wLjY2MDE1NiA2LjAzNTE1NiAtMC44MjgxMjUgNS4wNzgxMjUgLTEuMjY1NjI1IEMgNC4xMTcxODggLTEuNzAzMTI1IDMuMzI4MTI1IC0yLjMzMjAzMSAyLjcwMzEyNSAtMy4xNTYyNSBDIDIuMDg1OTM4IC0zLjk3NjU2MiAxLjczNDM3NSAtNC44OTg0MzggMS42NDA2MjUgLTUuOTIxODc1IEwgMC4wOTM3NSAtMjIuMzU5Mzc1IEMgLTAuMDA3ODEyNSAtMjMuNDEwMTU2IDAuMTY0MDYyIC0yNC4zOTQ1MzEgMC42MjUgLTI1LjMxMjUgQyAxLjA4MjAzMSAtMjYuMjM4MjgxIDEuNzM4MjgxIC0yNyAyLjU5Mzc1IC0yNy41OTM3NSBDIDMuNDU3MDMxIC0yOC4xODc1IDQuNDI1NzgxIC0yOC41MzUxNTYgNS41IC0yOC42NDA2MjUgTCAyMi41NDY4NzUgLTMwLjIzNDM3NSBDIDIzLjYwOTM3NSAtMzAuMzM1OTM4IDI0LjYxMzI4MSAtMzAuMTc1NzgxIDI1LjU2MjUgLTI5Ljc1IEMgMjYuNTE5NTMxIC0yOS4zMjAzMTIgMjcuMzEyNSAtMjguNjk1MzEyIDI3LjkzNzUgLTI3Ljg3NSBDIDI4LjU2MjUgLTI3LjA2MjUgMjguOTI1NzgxIC0yNi4xMjg5MDYgMjkuMDMxMjUgLTI1LjA3ODEyNSBMIDMwLjU3ODEyNSAtOC42NDA2MjUgQyAzMC42NzE4NzUgLTcuNjE3MTg4IDMwLjQ4NDM3NSAtNi42NDQ1MzEgMzAuMDE1NjI1IC01LjcxODc1IEMgMjkuNTU0Njg4IC00Ljc4OTA2MiAyOC44OTg0MzggLTQuMDIzNDM4IDI4LjA0Njg3NSAtMy40MjE4NzUgQyAyNy4xOTE0MDYgLTIuODE2NDA2IDI2LjIzNDM3NSAtMi40NjA5MzggMjUuMTcxODc1IC0yLjM1OTM3NSBaIE0gNy44NDM3NSAtNi44MjgxMjUgTCAyNC4yMzQzNzUgLTguMzU5Mzc1IEwgMjIuNzUgLTI0LjE3MTg3NSBMIDYuMzU5Mzc1IC0yMi42NDA2MjUgWiBNIDcuODQzNzUgLTYuODI4MTI1ICIvPgo8L2c+CjxnIGlkPSJnbHlwaC01LTAiPgo8cGF0aCBkPSJNIDguMjAzMTI1IDAuNzgxMjUgQyA3LjEyODkwNiAwLjY3NTc4MSA2LjE2MDE1NiAwLjMyMDMxMiA1LjI5Njg3NSAtMC4yODEyNSBDIDQuNDQxNDA2IC0wLjg4MjgxMiAzLjc4NTE1NiAtMS42NDg0MzggMy4zMjgxMjUgLTIuNTc4MTI1IEMgMi44Nzg5MDYgLTMuNTAzOTA2IDIuNzAzMTI1IC00LjQ3NjU2MiAyLjc5Njg3NSAtNS41IEwgNC4zNzUgLTIxLjkyMTg3NSBDIDQuNDc2NTYyIC0yMi45ODQzNzUgNC44MzU5MzggLTIzLjkyMTg3NSA1LjQ1MzEyNSAtMjQuNzM0Mzc1IEMgNi4wNzgxMjUgLTI1LjU0Njg3NSA2Ljg2NzE4OCAtMjYuMTY0MDYyIDcuODI4MTI1IC0yNi41OTM3NSBDIDguNzg1MTU2IC0yNy4wMzEyNSA5LjgwMDc4MSAtMjcuMTk1MzEyIDEwLjg3NSAtMjcuMDkzNzUgTCAyNy44NzUgLTI1LjQ1MzEyNSBDIDI4Ljk2ODc1IC0yNS4zNDc2NTYgMjkuOTM3NSAtMjQuOTkyMTg4IDMwLjc4MTI1IC0yNC4zOTA2MjUgQyAzMS42MzI4MTIgLTIzLjc5Njg3NSAzMi4yOTY4NzUgLTIzLjAzOTA2MiAzMi43NjU2MjUgLTIyLjEyNSBDIDMzLjIzNDM3NSAtMjEuMjA3MDMxIDMzLjQxNDA2MiAtMjAuMjE4NzUgMzMuMzEyNSAtMTkuMTU2MjUgTCAzMy4wNjI1IC0xNi41MTU2MjUgTCAyNi43NSAtMTcuMTA5Mzc1IEwgMjYuOTY4NzUgLTE5LjQ1MzEyNSBMIDEwLjU3ODEyNSAtMjEuMDMxMjUgTCA5LjA2MjUgLTUuMjE4NzUgTCAyNS40NTMxMjUgLTMuNjQwNjI1IEwgMjUuODU5Mzc1IC03LjgyODEyNSBMIDE5LjU5Mzc1IC04LjQzNzUgTCAyMC4xNzE4NzUgLTE0LjQ2ODc1IEwgMzIuNzUgLTEzLjI2NTYyNSBMIDMxLjczNDM3NSAtMi43MzQzNzUgQyAzMS42NDA2MjUgLTEuNzEwOTM4IDMxLjI3MzQzOCAtMC43ODkwNjIgMzAuNjQwNjI1IDAuMDMxMjUgQyAzMC4wMDM5MDYgMC44NTE1NjIgMjkuMjEwOTM4IDEuNDg0Mzc1IDI4LjI2NTYyNSAxLjkyMTg3NSBDIDI3LjMxNjQwNiAyLjM1OTM3NSAyNi4yOTY4NzUgMi41MjM0MzggMjUuMjAzMTI1IDIuNDIxODc1IFogTSA4LjIwMzEyNSAwLjc4MTI1ICIvPgo8L2c+CjxnIGlkPSJnbHlwaC02LTAiPgo8cGF0aCBkPSJNIDIuMjUgMC42NTYyNSBMIDEwLjAzMTI1IC0yNi4yMzQzNzUgTCAzNS44MTI1IC0xOC43ODEyNSBMIDM0LjEyNSAtMTIuOTY4NzUgTCAxNC40Mzc1IC0xOC42NTYyNSBMIDEzLjA3ODEyNSAtMTMuOTM3NSBMIDI4LjkyMTg3NSAtOS4zNTkzNzUgTCAyNy4yMzQzNzUgLTMuNTMxMjUgTCAxMS4zOTA2MjUgLTguMTA5Mzc1IEwgMTAuMDMxMjUgLTMuNDA2MjUgTCAyOS43MTg3NSAyLjI4MTI1IEwgMjguMDMxMjUgOC4xMDkzNzUgWiBNIDIuMjUgMC42NTYyNSAiLz4KPC9nPgo8ZyBpZD0iZ2x5cGgtNy0wIj4KPHBhdGggZD0iTSAyLjAxNTYyNSAxLjAzMTI1IEwgMTQuNzE4NzUgLTIzLjkyMTg3NSBMIDIwLjQ2ODc1IC0yMSBMIDI2LjUgMy4wMzEyNSBMIDM0Ljk2ODc1IC0xMy42MDkzNzUgTCA0MC42MDkzNzUgLTEwLjczNDM3NSBMIDI3LjkwNjI1IDE0LjIxODc1IEwgMjIuMTcxODc1IDExLjI5Njg3NSBMIDE2LjEwOTM3NSAtMTIuODQzNzUgTCA3LjU5Mzc1IDMuODU5Mzc1IFogTSAyLjAxNTYyNSAxLjAzMTI1ICIvPgo8L2c+CjxnIGlkPSJnbHlwaC04LTAiPgo8cGF0aCBkPSJNIDEuMDMxMjUgMC43MDMxMjUgTCAxNi43NjU2MjUgLTIyLjQ1MzEyNSBMIDIxLjg3NSAtMTguOTg0Mzc1IEwgNi4xNDA2MjUgNC4xNzE4NzUgWiBNIDEuMDMxMjUgMC43MDMxMjUgIi8+CjwvZz4KPGcgaWQ9ImdseXBoLTktMCI+CjxwYXRoIGQ9Ik0gNi4xMDkzNzUgNS40MDYyNSBDIDUuMzA0Njg4IDQuNjg3NSA0LjczNDM3NSAzLjgyODEyNSA0LjM5MDYyNSAyLjgyODEyNSBDIDQuMDQ2ODc1IDEuODM1OTM4IDMuOTYwOTM4IDAuODM1OTM4IDQuMTQwNjI1IC0wLjE3MTg3NSBDIDQuMzI4MTI1IC0xLjE5MTQwNiA0Ljc2NTYyNSAtMi4wODU5MzggNS40NTMxMjUgLTIuODU5Mzc1IEwgMjAuMTg3NSAtMTkuNTMxMjUgTCAyNC44NzUgLTE1LjM5MDYyNSBMIDEwLjM0Mzc1IDEuMDQ2ODc1IEwgMjIuNjcxODc1IDExLjk1MzEyNSBMIDM3LjIwMzEyNSAtNC40ODQzNzUgTCA0MS45Njg3NSAtMC4yOTY4NzUgTCAyNy4yMzQzNzUgMTYuMzc1IEMgMjYuNTQ2ODc1IDE3LjE0NDUzMSAyNS43MDMxMjUgMTcuNjc1NzgxIDI0LjcwMzEyNSAxNy45Njg3NSBDIDIzLjcwMzEyNSAxOC4yNjk1MzEgMjIuNjkxNDA2IDE4LjMxNjQwNiAyMS42NzE4NzUgMTguMTA5Mzc1IEMgMjAuNjYwMTU2IDE3LjkxMDE1NiAxOS43NSAxNy40NTMxMjUgMTguOTM3NSAxNi43MzQzNzUgWiBNIDYuMTA5Mzc1IDUuNDA2MjUgIi8+CjwvZz4KPGcgaWQ9ImdseXBoLTEwLTAiPgo8cGF0aCBkPSJNIDQuODc1IDYuNTQ2ODc1IEMgNC4yMjY1NjIgNS42Nzk2ODggMy44MzU5MzggNC43MjI2NTYgMy43MDMxMjUgMy42NzE4NzUgQyAzLjU3ODEyNSAyLjYyODkwNiAzLjcwNzAzMSAxLjYyODkwNiA0LjA5Mzc1IDAuNjcxODc1IEMgNC40ODgyODEgLTAuMjg1MTU2IDUuMDk3NjU2IC0xLjA3MDMxMiA1LjkyMTg3NSAtMS42ODc1IEwgOC4wMTU2MjUgLTMuMjUgTCAxMS43NSAxLjc2NTYyNSBMIDkuOTA2MjUgMy4xNDA2MjUgTCAxOS43MzQzNzUgMTYuMzQzNzUgTCAyMy42NzE4NzUgMTMuNDIxODc1IEwgMTMuNjcxODc1IDAgQyAxMy4wMjM0MzggLTAuODYzMjgxIDEyLjYzMjgxMiAtMS44MTY0MDYgMTIuNSAtMi44NTkzNzUgQyAxMi4zNjMyODEgLTMuOTEwMTU2IDEyLjQ4NDM3NSAtNC45MTAxNTYgMTIuODU5Mzc1IC01Ljg1OTM3NSBDIDEzLjI0MjE4OCAtNi44MDQ2ODggMTMuODYzMjgxIC03LjU5NzY1NiAxNC43MTg3NSAtOC4yMzQzNzUgTCAxOS4xNTYyNSAtMTEuNTQ2ODc1IEMgMjAuMDA3ODEyIC0xMi4xNzk2ODggMjAuOTQxNDA2IC0xMi41MzkwNjIgMjEuOTUzMTI1IC0xMi42MjUgQyAyMi45NzI2NTYgLTEyLjcxODc1IDIzLjk2MDkzOCAtMTIuNTUwNzgxIDI0LjkyMTg3NSAtMTIuMTI1IEMgMjUuODc4OTA2IC0xMS42OTUzMTIgMjYuNjc5Njg4IC0xMS4wNTA3ODEgMjcuMzI4MTI1IC0xMC4xODc1IEwgMzcuNTYyNSAzLjUzMTI1IEMgMzguMTk1MzEyIDQuMzk0NTMxIDM4LjU3ODEyNSA1LjM0Mzc1IDM4LjcwMzEyNSA2LjM3NSBDIDM4LjgzNTkzOCA3LjQwNjI1IDM4LjcxODc1IDguMzk4NDM4IDM4LjM0Mzc1IDkuMzU5Mzc1IEMgMzcuOTc2NTYyIDEwLjMyODEyNSAzNy4zNjcxODggMTEuMTI4OTA2IDM2LjUxNTYyNSAxMS43NjU2MjUgTCAzNC40MjE4NzUgMTMuMzI4MTI1IEwgMzAuNjI1IDguMjM0Mzc1IEwgMzIuNDY4NzUgNi44NTkzNzUgTCAyMi42NDA2MjUgLTYuMzQzNzUgTCAxOC43MDMxMjUgLTMuNDA2MjUgTCAyOC43NjU2MjUgMTAuMDkzNzUgQyAyOS4zOTg0MzggMTAuOTU3MDMxIDI5Ljc4MTI1IDExLjkwNjI1IDI5LjkwNjI1IDEyLjkzNzUgQyAzMC4wMzkwNjIgMTMuOTY4NzUgMjkuOTIxODc1IDE0Ljk2MDkzOCAyOS41NDY4NzUgMTUuOTIxODc1IEMgMjkuMTc5Njg4IDE2Ljg5MDYyNSAyOC41NzAzMTIgMTcuNjkxNDA2IDI3LjcxODc1IDE4LjMyODEyNSBMIDIzLjI4MTI1IDIxLjYyNSBDIDIyLjQ1NzAzMSAyMi4yMzgyODEgMjEuNTIzNDM4IDIyLjU4NTkzOCAyMC40ODQzNzUgMjIuNjcxODc1IEMgMTkuNDUzMTI1IDIyLjc1MzkwNiAxOC40NTcwMzEgMjIuNTg1OTM4IDE3LjUgMjIuMTcxODc1IEMgMTYuNTM5MDYyIDIxLjc2NTYyNSAxNS43NDIxODggMjEuMTI4OTA2IDE1LjEwOTM3NSAyMC4yNjU2MjUgWiBNIDQuODc1IDYuNTQ2ODc1ICIvPgo8L2c+CjxnIGlkPSJnbHlwaC0xMS0wIj4KPHBhdGggZD0iTSAxMi4yODEyNSAxNi45MjE4NzUgTCAxNC40NTMxMjUgNi41NDY4NzUgTCAxOC41MTU2MjUgMTIuMTQwNjI1IEwgMTYuODQzNzUgMjAuMzI4MTI1IEwgMTUuNDg0Mzc1IDIxLjMxMjUgWiBNIDEuMTI1IDEuNTQ2ODc1IEwgMTkuNDUzMTI1IC0xMS43NjU2MjUgTCAzMC44NTkzNzUgMy45Mzc1IEMgMzEuMzk4NDM4IDQuNjg3NSAzMS43MjI2NTYgNS40OTIxODggMzEuODI4MTI1IDYuMzU5Mzc1IEMgMzEuOTQxNDA2IDcuMjIyNjU2IDMxLjg0NzY1NiA4LjA1MDc4MSAzMS41NDY4NzUgOC44NDM3NSBDIDMxLjI0MjE4OCA5LjY0NDUzMSAzMC43NSAxMC4yOTY4NzUgMzAuMDYyNSAxMC43OTY4NzUgTCAyNS4zMjgxMjUgMTQuMjM0Mzc1IEMgMjQuNjQ4NDM4IDE0LjcyMjY1NiAyMy44Nzg5MDYgMTQuOTg4MjgxIDIzLjAxNTYyNSAxNS4wMzEyNSBDIDIyLjE2MDE1NiAxNS4wNzAzMTIgMjEuMzQzNzUgMTQuOTA2MjUgMjAuNTYyNSAxNC41MzEyNSBDIDE5Ljc4MTI1IDE0LjE2NDA2MiAxOS4xMTcxODggMTMuNjA5Mzc1IDE4LjU3ODEyNSAxMi44NTkzNzUgTCAxMC4yMzQzNzUgMS40MjE4NzUgTCA0LjIxODc1IDUuNzk2ODc1IFogTSAxNC4yMzQzNzUgLTEuNDY4NzUgTCAyMi4zOTA2MjUgOS43NjU2MjUgTCAyNi43NSA2LjU5Mzc1IEwgMTguNTkzNzUgLTQuNjQwNjI1IFogTSAxNC4yMzQzNzUgLTEuNDY4NzUgIi8+CjwvZz4KPGcgaWQ9ImdseXBoLTEyLTAiPgo8cGF0aCBkPSJNIDUuMDMxMjUgNC42NzE4NzUgQyA0LjM3NSA0LjA1NDY4OCAzLjkwNjI1IDMuMzMyMDMxIDMuNjI1IDIuNSBDIDMuMzQzNzUgMS42NzU3ODEgMy4yNzM0MzggMC44NDM3NSAzLjQyMTg3NSAwIEMgMy41NzgxMjUgLTAuODMyMDMxIDMuOTQxNDA2IC0xLjU1MDc4MSA0LjUxNTYyNSAtMi4xNTYyNSBMIDEzLjYwOTM3NSAtMTEuOTUzMTI1IEMgMTQuMTkxNDA2IC0xMi41NzgxMjUgMTQuODkwNjI1IC0xMi45ODgyODEgMTUuNzAzMTI1IC0xMy4xODc1IEMgMTYuNTE1NjI1IC0xMy4zOTQ1MzEgMTcuMzQ3NjU2IC0xMy4zOTQ1MzEgMTguMjAzMTI1IC0xMy4xODc1IEMgMTkuMDU0Njg4IC0xMi45NzY1NjIgMTkuODEyNSAtMTIuNTY2NDA2IDIwLjQ2ODc1IC0xMS45NTMxMjUgTCAzMS4wMzEyNSAtMi4xNDA2MjUgQyAzMS42OTUzMTIgLTEuNTIzNDM4IDMyLjE2MDE1NiAtMC44MDA3ODEgMzIuNDIxODc1IDAuMDMxMjUgQyAzMi42OTE0MDYgMC44NjMyODEgMzIuNzU3ODEyIDEuNjkxNDA2IDMyLjYyNSAyLjUxNTYyNSBDIDMyLjQ4ODI4MSAzLjM0NzY1NiAzMi4xMjg5MDYgNC4wNzgxMjUgMzEuNTQ2ODc1IDQuNzAzMTI1IEwgMjIuNDUzMTI1IDE0LjUgQyAyMS44Nzg5MDYgMTUuMTAxNTYyIDIxLjE3NTc4MSAxNS41MDc4MTIgMjAuMzQzNzUgMTUuNzE4NzUgQyAxOS41MTk1MzEgMTUuOTM3NSAxOC42ODc1IDE1LjkzNzUgMTcuODQzNzUgMTUuNzE4NzUgQyAxNy4wMDc4MTIgMTUuNTA3ODEyIDE2LjI1NzgxMiAxNS4wOTc2NTYgMTUuNTkzNzUgMTQuNDg0Mzc1IFogTSA4LjU0Njg3NSAxLjI1IEwgMTguNzE4NzUgMTAuNjg3NSBMIDI3LjQ2ODc1IDEuMjY1NjI1IEwgMTcuMjk2ODc1IC04LjE3MTg3NSBaIE0gOC41NDY4NzUgMS4yNSAiLz4KPC9nPgo8ZyBpZD0iZ2x5cGgtMTMtMCI+CjxwYXRoIGQ9Ik0gMS42ODc1IDEuMDYyNSBMIDEzLjgyODEyNSAtMTguMTA5Mzc1IEwgMjkuNDUzMTI1IC04LjIwMzEyNSBDIDMwLjIyMjY1NiAtNy43MTA5MzggMzAuODE2NDA2IC03LjA4MjAzMSAzMS4yMzQzNzUgLTYuMzEyNSBDIDMxLjY0ODQzOCAtNS41NTA3ODEgMzEuODYzMjgxIC00Ljc1IDMxLjg3NSAtMy45MDYyNSBDIDMxLjg4MjgxMiAtMy4wNzAzMTIgMzEuNjYwMTU2IC0yLjI4OTA2MiAzMS4yMDMxMjUgLTEuNTYyNSBMIDI4LjkyMTg3NSAyLjAzMTI1IEMgMjguNzg1MTU2IDIuMjU3ODEyIDI4LjYzMjgxMiAyLjQ2ODc1IDI4LjQ2ODc1IDIuNjU2MjUgQyAyOC4zMTI1IDIuODQzNzUgMjguMTQ0NTMxIDMgMjcuOTY4NzUgMy4xMjUgQyAyOC4wMzkwNjIgMy42NDQ1MzEgMjguMDMxMjUgNC4xODc1IDI3LjkzNzUgNC43NSBDIDI3Ljg0Mzc1IDUuMzIwMzEyIDI3LjY2MDE1NiA1LjgyODEyNSAyNy4zOTA2MjUgNi4yNjU2MjUgTCAyNC44NTkzNzUgMTAuMjM0Mzc1IEMgMjQuNDIxODc1IDEwLjk0MTQwNiAyMy44MTI1IDExLjQ3MjY1NiAyMy4wMzEyNSAxMS44MjgxMjUgQyAyMi4yNTc4MTIgMTIuMTc5Njg4IDIxLjQzNzUgMTIuMzMyMDMxIDIwLjU2MjUgMTIuMjgxMjUgQyAxOS42OTUzMTIgMTIuMjI2NTYyIDE4Ljg3NSAxMS45NTcwMzEgMTguMDkzNzUgMTEuNDY4NzUgWiBNIDguNzgxMjUgLTAuMjUgTCAyMC40ODQzNzUgNy4xNzE4NzUgTCAyMi43MTg3NSAzLjY0MDYyNSBMIDExLjAxNTYyNSAtMy43ODEyNSBaIE0gMTMuNjQwNjI1IC03LjkyMTg3NSBMIDI0LjU0Njg3NSAtMSBMIDI2LjU2MjUgLTQuMjAzMTI1IEwgMTUuNjU2MjUgLTExLjEyNSBaIE0gMTMuNjQwNjI1IC03LjkyMTg3NSAiLz4KPC9nPgo8ZyBpZD0iZ2x5cGgtMTQtMCI+CjxwYXRoIGQ9Ik0gNi4zNTkzNzUgMi42MDkzNzUgQyA1LjUyMzQzOCAyLjI2NTYyNSA0LjgzMjAzMSAxLjc1IDQuMjgxMjUgMS4wNjI1IEMgMy43MjY1NjIgMC4zODI4MTIgMy4zNzUgLTAuMzY3MTg4IDMuMjE4NzUgLTEuMjAzMTI1IEMgMy4wNzAzMTIgLTIuMDM1MTU2IDMuMTU2MjUgLTIuODM1OTM4IDMuNDY4NzUgLTMuNjA5Mzc1IEwgOC41MTU2MjUgLTE1Ljk2ODc1IEMgOC44NDc2NTYgLTE2Ljc2OTUzMSA5LjM1OTM3NSAtMTcuNDEwMTU2IDEwLjA0Njg3NSAtMTcuODkwNjI1IEMgMTAuNzM0Mzc1IC0xOC4zNjcxODggMTEuNTE1NjI1IC0xOC42NTYyNSAxMi4zOTA2MjUgLTE4Ljc1IEMgMTMuMjY1NjI1IC0xOC44NTE1NjIgMTQuMTE3MTg4IC0xOC43MzQzNzUgMTQuOTUzMTI1IC0xOC4zOTA2MjUgTCAyOC4yOTY4NzUgLTEyLjkzNzUgQyAyOS4xMjg5MDYgLTEyLjU5Mzc1IDI5LjgxNjQwNiAtMTIuMDgyMDMxIDMwLjM1OTM3NSAtMTEuNDA2MjUgQyAzMC44OTg0MzggLTEwLjcyNjU2MiAzMS4yNTM5MDYgLTkuOTc2NTYyIDMxLjQyMTg3NSAtOS4xNTYyNSBDIDMxLjU4NTkzOCAtOC4zMzIwMzEgMzEuNTAzOTA2IC03LjUxOTUzMSAzMS4xNzE4NzUgLTYuNzE4NzUgTCAyNi4xMjUgNS42NDA2MjUgQyAyNS44MTI1IDYuNDEwMTU2IDI1LjMwMDc4MSA3LjAzOTA2MiAyNC41OTM3NSA3LjUzMTI1IEMgMjMuODk0NTMxIDguMDE5NTMxIDIzLjExMzI4MSA4LjMxNjQwNiAyMi4yNSA4LjQyMTg3NSBDIDIxLjM4MjgxMiA4LjUyMzQzOCAyMC41MzUxNTYgOC40MDYyNSAxOS43MDMxMjUgOC4wNjI1IFogTSA4LjQzNzUgLTEuODU5Mzc1IEwgMjEuMjgxMjUgMy4zOTA2MjUgTCAyNi4xNDA2MjUgLTguNSBMIDEzLjI5Njg3NSAtMTMuNzUgWiBNIDguNDM3NSAtMS44NTkzNzUgIi8+CjwvZz4KPGcgaWQ9ImdseXBoLTE1LTAiPgo8cGF0aCBkPSJNIDEwIDIuMjgxMjUgTCAxMy45NTMxMjUgLTE1LjAzMTI1IEwgNC42MjUgLTE3LjE1NjI1IEwgNS43MTg3NSAtMjEuOTY4NzUgTCAyOS41NzgxMjUgLTE2LjUzMTI1IEwgMjguNDg0Mzc1IC0xMS43MTg3NSBMIDE5LjE0MDYyNSAtMTMuODQzNzUgTCAxNS4xODc1IDMuNDY4NzUgWiBNIDEwIDIuMjgxMjUgIi8+CjwvZz4KPGcgaWQ9ImdseXBoLTE2LTAiPgo8cGF0aCBkPSJNIDEuMDMxMjUgMC4xMjUgTCAzLjg5MDYyNSAtMjIuMzc1IEwgOS4wNjI1IC0yMS43MDMxMjUgTCA2LjIwMzEyNSAwLjc5Njg3NSBaIE0gMS4wMzEyNSAwLjEyNSAiLz4KPC9nPgo8ZyBpZD0iZ2x5cGgtMTctMCI+CjxwYXRoIGQ9Ik0gNi45Mzc1IDAuMTcxODc1IEMgNi4wMDc4MTIgMC4xNDg0MzggNS4xNzE4NzUgLTAuMDc4MTI1IDQuNDIxODc1IC0wLjUxNTYyNSBDIDMuNjcxODc1IC0wLjk2MDkzOCAzLjA3ODEyNSAtMS41MzkwNjIgMi42NDA2MjUgLTIuMjUgQyAyLjIwMzEyNSAtMi45Njg3NSAxLjk5MjE4OCAtMy43NTM5MDYgMi4wMTU2MjUgLTQuNjA5Mzc1IEwgMi4zNDM3NSAtMTcuOTY4NzUgQyAyLjM2MzI4MSAtMTguODMyMDMxIDIuNjA5Mzc1IC0xOS42MDkzNzUgMy4wNzgxMjUgLTIwLjI5Njg3NSBDIDMuNTQ2ODc1IC0yMC45OTIxODggNC4xNjQwNjIgLTIxLjUzOTA2MiA0LjkzNzUgLTIxLjkzNzUgQyA1LjcwNzAzMSAtMjIuMzQzNzUgNi41NTQ2ODggLTIyLjUzNTE1NiA3LjQ4NDM3NSAtMjIuNTE1NjI1IEwgMjYuODQzNzUgLTIyLjA0Njg3NSBMIDI2LjczNDM3NSAtMTcuMTI1IEwgOC43MzQzNzUgLTE3LjU2MjUgQyA4LjM2NzE4OCAtMTcuNTcwMzEyIDguMDg1OTM4IC0xNy40OTIxODggNy44OTA2MjUgLTE3LjMyODEyNSBDIDcuNjkxNDA2IC0xNy4xNzE4NzUgNy41ODU5MzggLTE2LjkxMDE1NiA3LjU3ODEyNSAtMTYuNTQ2ODc1IEwgNy4zMTI1IC01Ljc4MTI1IEMgNy4zMDA3ODEgLTUuNDQ1MzEyIDcuMzkwNjI1IC01LjE4NzUgNy41NzgxMjUgLTUgQyA3Ljc3MzQzOCAtNC44MTI1IDguMDU0Njg4IC00LjcxMDkzOCA4LjQyMTg3NSAtNC43MDMxMjUgTCAyNi40MjE4NzUgLTQuMjY1NjI1IEwgMjYuMjk2ODc1IDAuNjQwNjI1IFogTSA2LjkzNzUgMC4xNzE4NzUgIi8+CjwvZz4KPGcgaWQ9ImdseXBoLTE4LTAiPgo8cGF0aCBkPSJNIDYuODEyNSAtMC45NTMxMjUgQyA1LjkxNDA2MiAtMC44MjgxMjUgNS4wNTQ2ODggLTAuOTE0MDYyIDQuMjM0Mzc1IC0xLjIxODc1IEMgMy40MTAxNTYgLTEuNTMxMjUgMi43MjI2NTYgLTIuMDA3ODEyIDIuMTcxODc1IC0yLjY1NjI1IEMgMS42Mjg5MDYgLTMuMzAwNzgxIDEuMzAwNzgxIC00LjAzNTE1NiAxLjE4NzUgLTQuODU5Mzc1IEwgMC44OTA2MjUgLTYuOTUzMTI1IEwgNi4xMDkzNzUgLTcuNjg3NSBMIDYuMzc1IC01Ljg0Mzc1IEwgMjAuMTA5Mzc1IC03Ljc1IEwgMTkuNTYyNSAtMTEuNzAzMTI1IEwgNS41OTM3NSAtOS43NjU2MjUgQyA0LjY5NTMxMiAtOS42NDA2MjUgMy44MzU5MzggLTkuNzI2NTYyIDMuMDE1NjI1IC0xMC4wMzEyNSBDIDIuMTkxNDA2IC0xMC4zMzIwMzEgMS41MDM5MDYgLTEwLjgwMDc4MSAwLjk1MzEyNSAtMTEuNDM3NSBDIDAuNDEwMTU2IC0xMi4wNzAzMTIgMC4wODIwMzEyIC0xMi44MTY0MDYgLTAuMDMxMjUgLTEzLjY3MTg3NSBMIC0wLjY1NjI1IC0xOC4wOTM3NSBDIC0wLjc2OTUzMSAtMTguOTQ1MzEyIC0wLjY0ODQzOCAtMTkuNzUzOTA2IC0wLjI5Njg3NSAtMjAuNTE1NjI1IEMgMC4wNDY4NzUgLTIxLjI3MzQzOCAwLjU3MDMxMiAtMjEuOTE0MDYyIDEuMjgxMjUgLTIyLjQzNzUgQyAxLjk4ODI4MSAtMjIuOTY4NzUgMi43ODkwNjIgLTIzLjI5Njg3NSAzLjY4NzUgLTIzLjQyMTg3NSBMIDE3Ljk1MzEyNSAtMjUuNDA2MjUgQyAxOC44NDc2NTYgLTI1LjUxOTUzMSAxOS43MDMxMjUgLTI1LjQyMTg3NSAyMC41MTU2MjUgLTI1LjEwOTM3NSBDIDIxLjMyODEyNSAtMjQuODA0Njg4IDIyLjAwNzgxMiAtMjQuMzM1OTM4IDIyLjU2MjUgLTIzLjcwMzEyNSBDIDIzLjEyNSAtMjMuMDY2NDA2IDIzLjQ2MDkzOCAtMjIuMzIwMzEyIDIzLjU3ODEyNSAtMjEuNDY4NzUgTCAyMy44NzUgLTE5LjM3NSBMIDE4LjU5Mzc1IC0xOC42NDA2MjUgTCAxOC4zMjgxMjUgLTIwLjQ4NDM3NSBMIDQuNTkzNzUgLTE4LjU3ODEyNSBMIDUuMTQwNjI1IC0xNC42NTYyNSBMIDE5LjE3MTg3NSAtMTYuNjA5Mzc1IEMgMjAuMDY2NDA2IC0xNi43MjI2NTYgMjAuOTIxODc1IC0xNi42MjUgMjEuNzM0Mzc1IC0xNi4zMTI1IEMgMjIuNTU0Njg4IC0xNiAyMy4yNDIxODggLTE1LjUyMzQzOCAyMy43OTY4NzUgLTE0Ljg5MDYyNSBDIDI0LjM0NzY1NiAtMTQuMjY1NjI1IDI0LjY3OTY4OCAtMTMuNTIzNDM4IDI0Ljc5Njg3NSAtMTIuNjcxODc1IEwgMjUuNDIxODc1IC04LjIzNDM3NSBDIDI1LjUzNTE1NiAtNy40MTAxNTYgMjUuNDEwMTU2IC02LjYxMzI4MSAyNS4wNDY4NzUgLTUuODQzNzUgQyAyNC42OTE0MDYgLTUuMDcwMzEyIDI0LjE2NDA2MiAtNC40MjE4NzUgMjMuNDY4NzUgLTMuODkwNjI1IEMgMjIuNzY5NTMxIC0zLjM2NzE4OCAyMS45NzI2NTYgLTMuMDUwNzgxIDIxLjA3ODEyNSAtMi45Mzc1IFogTSA2LjgxMjUgLTAuOTUzMTI1ICIvPgo8L2c+CjxnIGlkPSJnbHlwaC0xOS0wIj4KPC9nPgo8ZyBpZD0iZ2x5cGgtMjAtMCI+CjxwYXRoIGQ9Ik0gOS41OTM3NSAtMy42NzE4NzUgTCAzLjIzNDM3NSAtMjAuMjY1NjI1IEwgLTUuNzE4NzUgLTE2Ljg0Mzc1IEwgLTcuNDY4NzUgLTIxLjQzNzUgTCAxNS4zNzUgLTMwLjE4NzUgTCAxNy4xMjUgLTI1LjU5Mzc1IEwgOC4xODc1IC0yMi4xNzE4NzUgTCAxNC41NDY4NzUgLTUuNTc4MTI1IFogTSA5LjU5Mzc1IC0zLjY3MTg3NSAiLz4KPC9nPgo8ZyBpZD0iZ2x5cGgtMjEtMCI+CjxwYXRoIGQ9Ik0gMS43MDMxMjUgLTAuOTg0Mzc1IEwgLTkuNzAzMTI1IC0yMC41OTM3NSBMIDkuODQzNzUgLTMxLjk2ODc1IEwgMTIuMzEyNSAtMjcuNzE4NzUgTCAtMi42MjUgLTE5LjAzMTI1IEwgLTAuNjI1IC0xNS41OTM3NSBMIDExLjQwNjI1IC0yMi41OTM3NSBMIDEzLjg3NSAtMTguMzU5Mzc1IEwgMS44NDM3NSAtMTEuMzU5Mzc1IEwgMy44NDM3NSAtNy45MDYyNSBMIDE4Ljc4MTI1IC0xNi41OTM3NSBMIDIxLjI1IC0xMi4zNTkzNzUgWiBNIDEuNzAzMTI1IC0wLjk4NDM3NSAiLz4KPC9nPgo8ZyBpZD0iZ2x5cGgtMjItMCI+CjxwYXRoIGQ9Ik0gMS41IC0xLjI2NTYyNSBMIC0xMC4xNDA2MjUgLTE1LjAxNTYyNSBDIC0xMC43MDMxMjUgLTE1LjY3MTg3NSAtMTEuMDM1MTU2IC0xNi40MTQwNjIgLTExLjE0MDYyNSAtMTcuMjUgQyAtMTEuMjQyMTg4IC0xOC4wODIwMzEgLTExLjE0MDYyNSAtMTguOTA2MjUgLTEwLjgyODEyNSAtMTkuNzE4NzUgQyAtMTAuNTE1NjI1IC0yMC41MzkwNjIgLTEwLjAwNzgxMiAtMjEuMjUgLTkuMzEyNSAtMjEuODQzNzUgTCAxLjY3MTg3NSAtMzEuMTQwNjI1IEMgMi4zNzg5MDYgLTMxLjczNDM3NSAzLjE1NjI1IC0zMi4xMTMyODEgNCAtMzIuMjgxMjUgQyA0Ljg1MTU2MiAtMzIuNDU3MDMxIDUuNjc5Njg4IC0zMi40MjU3ODEgNi40ODQzNzUgLTMyLjE4NzUgQyA3LjI5Njg3NSAtMzEuOTQ1MzEyIDcuOTg0Mzc1IC0zMS41IDguNTQ2ODc1IC0zMC44NDM3NSBMIDIwLjE4NzUgLTE3LjA5Mzc1IEwgMTYuMTA5Mzc1IC0xMy42NDA2MjUgTCAxMS4zOTA2MjUgLTE5LjIxODc1IEwgMC43OTY4NzUgLTEwLjI1IEwgNS41MTU2MjUgLTQuNjcxODc1IFogTSAtMi4zNzUgLTE0IEwgOC4yMTg3NSAtMjIuOTY4NzUgTCA0LjYyNSAtMjcuMjAzMTI1IEwgLTUuOTY4NzUgLTE4LjIzNDM3NSBaIE0gLTIuMzc1IC0xNCAiLz4KPC9nPgo8ZyBpZD0iZ2x5cGgtMjMtMCI+CjxwYXRoIGQ9Ik0gMS4xNzE4NzUgLTEuNSBMIC0xNi43MDMxMjUgLTE1LjQ4NDM3NSBMIC0xMy4zNDM3NSAtMTkuNzY1NjI1IEwgLTEgLTIwLjY0MDYyNSBMIC0zLjE0MDYyNSAtMzIuODEyNSBMIDAuMjE4NzUgLTM3LjEyNSBMIDE4LjA5Mzc1IC0yMy4xNDA2MjUgTCAxNC44MjgxMjUgLTE4Ljk2ODc1IEwgMi44NDM3NSAtMjguMzQzNzUgTCA1IC0xNS45Mzc1IEwgLTcuNTQ2ODc1IC0xNS4wMTU2MjUgTCA0LjQyMTg3NSAtNS42NTYyNSBaIE0gMS4xNzE4NzUgLTEuNSAiLz4KPC9nPgo8L2c+CjxjbGlwUGF0aCBpZD0iY2xpcC0wIj4KPHBhdGggY2xpcC1ydWxlPSJub256ZXJvIiBkPSJNIDAuMjAzMTI1IDAgTCA0MzcuMTUyMzQ0IDAgTCA0MzcuMTUyMzQ0IDQyNi41ODIwMzEgTCAwLjIwMzEyNSA0MjYuNTgyMDMxIFogTSAwLjIwMzEyNSAwICIvPgo8L2NsaXBQYXRoPgo8L2RlZnM+CjxwYXRoIGZpbGwtcnVsZT0ibm9uemVybyIgZmlsbD0icmdiKDAlLCA4Ljk5OTYzNCUsIDIxLjk5ODU5NiUpIiBmaWxsLW9wYWNpdHk9IjEiIGQ9Ik0gNDIyLjE0MDYyNSAyMTEuNzUzOTA2IEMgNDIyLjE0MDYyNSAzMjUuMDM5MDYyIDMzMC4zMDQ2ODggNDE2Ljg3NSAyMTcuMDE5NTMxIDQxNi44NzUgQyAxMDMuNzMwNDY5IDQxNi44NzUgMTEuODk0NTMxIDMyNS4wMzkwNjIgMTEuODk0NTMxIDIxMS43NTM5MDYgQyAxMS44OTQ1MzEgOTguNDY4NzUgMTAzLjczMDQ2OSA2LjYzMjgxMiAyMTcuMDE5NTMxIDYuNjMyODEyIEMgMzMwLjMwNDY4OCA2LjYzMjgxMiA0MjIuMTQwNjI1IDk4LjQ2ODc1IDQyMi4xNDA2MjUgMjExLjc1MzkwNiAiLz4KPGcgY2xpcC1wYXRoPSJ1cmwoI2NsaXAtMCkiPgo8cGF0aCBmaWxsPSJub25lIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJidXR0IiBzdHJva2UtbGluZWpvaW49Im1pdGVyIiBzdHJva2U9InJnYigxMDAlLCAxMDAlLCAxMDAlKSIgc3Ryb2tlLW9wYWNpdHk9IjEiIHN0cm9rZS1taXRlcmxpbWl0PSIxMCIgZD0iTSAwLjAwMDIzODA4NyAtMC4wMDA4NjM5NDMgQyAwLjAwMDIzODA4NyAtMTEzLjQ3NDI1OSAtOTEuOTg4Mjk3IC0yMDUuNDYyNzk0IC0yMDUuNDYxNjkyIC0yMDUuNDYyNzk0IEMgLTMxOC45MzkgLTIwNS40NjI3OTQgLTQxMC45Mjc1MzUgLTExMy40NzQyNTkgLTQxMC45Mjc1MzUgLTAuMDAwODYzOTQzIEMgLTQxMC45Mjc1MzUgMTEzLjQ3MjUzMSAtMzE4LjkzOSAyMDUuNDYxMDY2IC0yMDUuNDYxNjkyIDIwNS40NjEwNjYgQyAtOTEuOTg4Mjk3IDIwNS40NjEwNjYgMC4wMDAyMzgwODcgMTEzLjQ3MjUzMSAwLjAwMDIzODA4NyAtMC4wMDA4NjM5NDMgWiBNIDAuMDAwMjM4MDg3IC0wLjAwMDg2Mzk0MyAiIHRyYW5zZm9ybT0ibWF0cml4KDAuOTk4MzQxLCAwLCAwLCAtMC45OTgzNDEsIDQyMi4xNDAzODcsIDIxMS43NTMwNDQpIi8+CjwvZz4KPHBhdGggZmlsbC1ydWxlPSJub256ZXJvIiBmaWxsPSJyZ2IoMCUsIDguOTk5NjM0JSwgMjEuOTk4NTk2JSkiIGZpbGwtb3BhY2l0eT0iMSIgZD0iTSAzMzkuMTc5Njg4IDIxMS43NTM5MDYgQyAzMzkuMTc5Njg4IDI3OS4yMjI2NTYgMjg0LjQ4ODI4MSAzMzMuOTE3OTY5IDIxNy4wMTk1MzEgMzMzLjkxNzk2OSBDIDE0OS41NTA3ODEgMzMzLjkxNzk2OSA5NC44NTU0NjkgMjc5LjIyMjY1NiA5NC44NTU0NjkgMjExLjc1MzkwNiBDIDk0Ljg1NTQ2OSAxNDQuMjg1MTU2IDE0OS41NTA3ODEgODkuNTg5ODQ0IDIxNy4wMTk1MzEgODkuNTg5ODQ0IEMgMjg0LjQ4ODI4MSA4OS41ODk4NDQgMzM5LjE3OTY4OCAxNDQuMjg1MTU2IDMzOS4xNzk2ODggMjExLjc1MzkwNiAiLz4KPHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlLXdpZHRoPSI2IiBzdHJva2UtbGluZWNhcD0iYnV0dCIgc3Ryb2tlLWxpbmVqb2luPSJtaXRlciIgc3Ryb2tlPSJyZ2IoMTAwJSwgMTAwJSwgMTAwJSkiIHN0cm9rZS1vcGFjaXR5PSIxIiBzdHJva2UtbWl0ZXJsaW1pdD0iMTAiIGQ9Ik0gLTAuMDAxMDUwMjEgLTAuMDAwODYzOTQzIEMgLTAuMDAxMDUwMjEgLTY3LjU4MTcyMiAtNTQuNzgzMzM0IC0xMjIuMzY3OTE5IC0xMjIuMzY0MTkyIC0xMjIuMzY3OTE5IEMgLTE4OS45NDUwNSAtMTIyLjM2NzkxOSAtMjQ0LjczMTI0NyAtNjcuNTgxNzIyIC0yNDQuNzMxMjQ3IC0wLjAwMDg2Mzk0MyBDIC0yNDQuNzMxMjQ3IDY3LjU3OTk5NCAtMTg5Ljk0NTA1IDEyMi4zNjYxOTEgLTEyMi4zNjQxOTIgMTIyLjM2NjE5MSBDIC01NC43ODMzMzQgMTIyLjM2NjE5MSAtMC4wMDEwNTAyMSA2Ny41Nzk5OTQgLTAuMDAxMDUwMjEgLTAuMDAwODYzOTQzIFogTSAtMC4wMDEwNTAyMSAtMC4wMDA4NjM5NDMgIiB0cmFuc2Zvcm09Im1hdHJpeCgwLjk5ODM0MSwgMCwgMCwgLTAuOTk4MzQxLCAzMzkuMTgwNzM2LCAyMTEuNzUzMDQ0KSIvPgo8cGF0aCBmaWxsLXJ1bGU9Im5vbnplcm8iIGZpbGw9InJnYigwJSwgOC45OTk2MzQlLCAyMS45OTg1OTYlKSIgZmlsbC1vcGFjaXR5PSIxIiBkPSJNIDI4NS4wNDI5NjkgMjI3LjQwMjM0NCBMIDI4NS4wNjY0MDYgMjUyLjY0NDUzMSBDIDI3My40MjE4NzUgMjU5Ljk3NjU2MiAyNjIuMjMwNDY5IDI2Ny40ODgyODEgMjUwLjQ5MjE4OCAyNzMuNDEwMTU2IEMgMjM4LjAxOTUzMSAyODAuNjg3NSAyMjUuNSAyODcuMzQzNzUgMjIyLjA2MjUgMjg3Ljg4MjgxMiBDIDIyNS4wMzkwNjIgMjg1LjM3ODkwNiAyNTUuMjU3ODEyIDI2Ny43NjE3MTkgMjcwLjgyNDIxOSAyNTkuMTQ0NTMxIEwgMjgzLjAwMzkwNiAyNTEuMzYzMjgxIEMgMjc5LjcxMDkzOCAyNDcuMzQzNzUgMjc1LjgzMjAzMSAyNDMuMTQ4NDM4IDI3MS40NDUzMTIgMjM4Ljg1NTQ2OSBDIDI3Ni44NzEwOTQgMjMzLjU1NDY4OCAyODAuNzUzOTA2IDIyNi45NjA5MzggMjgyLjAzNTE1NiAyMTguNjUyMzQ0IEwgMjk5Ljg5NDUzMSAyMjAuNTc0MjE5IEMgMjk1Ljg1OTM3NSAyMjcuMTYwMTU2IDI5MC43NjU2MjUgMjI2LjA3ODEyNSAyODUuMDQyOTY5IDIyNy40MDIzNDQgTSAyNDkuNzQ2MDk0IDI1Ny42MzI4MTIgQyAyNDkuOTU3MDMxIDI1OS4xNTYyNSAyNDkuNjUyMzQ0IDI2MS45NDUzMTIgMjQ5LjAzOTA2MiAyNjEuOTg4MjgxIEMgMjQ5LjY3MTg3NSAyNjIuMTMyODEyIDI1MS43NDIxODggMjYyLjYxNzE4OCAyNTMuNSAyNjMuMDE1NjI1IEMgMjQ4Ljc4OTA2MiAyNjYuMTQwNjI1IDI0NC4xMDkzNzUgMjY5LjQ4NDM3NSAyMzYuNjgzNTk0IDI3MC40MTAxNTYgTCAyNDcuMTkxNDA2IDI2Mi41MzEyNSBDIDI0Mi41NjI1IDI2NC4wNTg1OTQgMjM4Ljc5Njg3NSAyNjUuNDQ1MzEyIDIzNC40OTIxODggMjY2LjQ3NjU2MiBDIDI0MC4yMzgyODEgMjYyLjg3MTA5NCAyNDQuNTM5MDYyIDI2MC40NzI2NTYgMjQ5Ljc0NjA5NCAyNTcuNjMyODEyIE0gMTc4LjczODI4MSAyNzAuNTc4MTI1IEMgMTczLjA3ODEyNSAyNjcuNzYxNzE5IDE2Ny40MTAxNTYgMjY0LjU1MDc4MSAxNjIuMDU0Njg4IDI2MC42NDA2MjUgQyAxNTUuMzY3MTg4IDI1Ni43ODkwNjIgMTQ5LjY1MjM0NCAyNTMuMjg5MDYyIDE0OC40MjE4NzUgMjUyLjE5NTMxMiBDIDE0OS40NzY1NjIgMjQzLjQ4NDM3NSAxNDkuNzUgMjM1LjE5NTMxMiAxNDguMDY2NDA2IDIyNi45NjA5MzggQyAxNDMuMjg5MDYyIDIyNS4yMjY1NjIgMTM4LjU2NjQwNiAyMjcuMjQ2MDk0IDEzNS4yMjI2NTYgMjIxLjM1NTQ2OSBDIDE0MC43OTY4NzUgMjIwLjYzNjcxOSAxNDYuODk4NDM4IDIyMC4xNTYyNSAxNTIuMzM1OTM4IDIxOS45NjQ4NDQgQyAxNTUuMDgyMDMxIDIyNy40MzM1OTQgMTU4LjAxNTYyNSAyMzMuNjYwMTU2IDE2MS45MTc5NjkgMjM5LjU1MDc4MSBMIDE1MS4wOTM3NSAyNTEuMTAxNTYyIEwgMTc4LjcwMzEyNSAyNjguMjQ2MDk0IEMgMTkzLjY3MTg3NSAyNzUuODcxMDk0IDIxMS44Nzg5MDYgMjg1LjYwOTM3NSAyMTEuNTk3NjU2IDI4Ny4zMTY0MDYgQyAyMDguMTg3NSAyODcuMzE2NDA2IDE5Mi4xNDg0MzggMjc4LjQ0OTIxOSAxNzguNzM4MjgxIDI3MC41NzgxMjUgTSAxODcuMDU0Njg4IDI2MS40Mjk2ODggQyAxODYuODM1OTM4IDI2MC45MTQwNjIgMTg1Ljk3MjY1NiAyNTguODcxMDk0IDE4NS4yNDYwOTQgMjU3LjE2MDE1NiBDIDE5MC41NDY4NzUgMjU5LjEzNjcxOSAxOTUuOTk2MDk0IDI2MC45NzY1NjIgMjAxLjEwOTM3NSAyNjYuNDMzNTk0IEwgMTg4LjU1MDc4MSAyNjIuNTU0Njg4IEMgMTkyLjUxNTYyNSAyNjUuNDA2MjUgMTk1LjgzOTg0NCAyNjcuNjMyODEyIDE5OS4yMDcwMzEgMjcwLjUxNTYyNSBDIDE5Mi45MTQwNjIgMjY3Ljk4MDQ2OSAxODguNDQ1MzEyIDI2NS45MTAxNTYgMTgzLjA4OTg0NCAyNjMuMzYzMjgxIEMgMTg0LjIzODI4MSAyNjIuMjUgMTg2LjgwNDY4OCAyNjAuODIwMzEyIDE4Ny4wNTQ2ODggMjYxLjQyOTY4OCBNIDMwNy42MTcxODggMTk0LjA3MDMxMiBMIDIzNS4yNSAxODguMzU5Mzc1IEwgMjA2LjQ3MjY1NiAxODUuNzYxNzE5IEwgMjA3LjA3NDIxOSAyMTkuNjcxODc1IEMgMjI1Ljc0MjE4OCAyMjEuMDM5MDYyIDIzMC4xMTcxODggMjE0LjU1ODU5NCAyNDguMjg1MTU2IDIxMi45OTIxODggQyAyNDYuNzU3ODEyIDIyNi4xOTE0MDYgMjM3LjI4MTI1IDIzMy40NzI2NTYgMjI0Ljc4NTE1NiAyMzYuMTUyMzQ0IEMgMjEwLjE2NDA2MiAyMzkuMzA4NTk0IDE5NC4zMzU5MzggMjM0LjA3MDMxMiAxODQuMTEzMjgxIDIyMi43NDIxODggQyAxNzcuMjg1MTU2IDIxNS4xNzk2ODggMTc1LjIxNDg0NCAyMDQuODUxNTYyIDE3OC4wNzQyMTkgMTk0LjYwNTQ2OSBDIDE4MC4zNjcxODggMTg2LjM4MjgxMiAxODcuNTgyMDMxIDE3OS4yMzgyODEgMTk2LjgyODEyNSAxNzUuNDI5Njg4IEMgMjE0Ljg1NTQ2OSAxNjguMDAzOTA2IDIzNC42MDkzNzUgMTcyLjEyODkwNiAyNTAuMzAwNzgxIDE4My42OTkyMTkgTCAyODMuMTA5Mzc1IDE4Ni4wMzUxNTYgQyAyODAuNzY1NjI1IDE4Mi40MTQwNjIgMjgwLjExMzI4MSAxNzkuNjQ4NDM4IDI4Mi4zMDg1OTQgMTc2LjY4MzU5NCBMIDI4OS4zMzU5MzggMTY3LjIwNzAzMSBMIDI4Ni42MTMyODEgMTY0LjY1MjM0NCBMIDI2OC42MjUgMTQ5Ljk4ODI4MSBMIDI1Ny4zMzk4NDQgMTYwLjE5OTIxOSBMIDIzNi43MjI2NTYgMTUyLjA1MDc4MSBMIDIzMy4yMzA0NjkgMTMzLjk0OTIxOSBMIDIwMC45ODQzNzUgMTMzLjkzNzUgTCAxOTguMjQ2MDk0IDE1MC41MzUxNTYgTCAxNzUuNjY0MDYyIDE1OS42NzU3ODEgTCAxNjMuNTAzOTA2IDE0OS4zNTU0NjkgQyAxNTYuNjM2NzE5IDE1NC44OTg0MzggMTUwLjE5MTQwNiAxNjAuNDg0Mzc1IDE0My40Njg3NSAxNjYuNTU0Njg4IEwgMTUzLjQxMDE1NiAxNzkuMTU2MjUgTCAxNDkuMjAzMTI1IDE5Mi44NzEwOTQgTCAxMjUuNzUzOTA2IDE5NS4yMTQ4NDQgTCAxMjYuMTU2MjUgMjI0LjQ0NTMxMiBDIDEyNy43NTM5MDYgMjI1LjczODI4MSAxMzEuOTcyNjU2IDIyNi4xMjg5MDYgMTM0LjY5NTMxMiAyMjcuNjk1MzEyIEMgMTM0LjcwNzAzMSAyMjcuNzA3MDMxIDEzNC43MTg3NSAyMjcuNzA3MDMxIDEzNC43MjY1NjIgMjI3LjcwNzAzMSBDIDEzNS44NTU0NjkgMjI4LjAyMzQzOCAxMzcuNzE0ODQ0IDIyOS4yMzA0NjkgMTM3Ljc0NjA5NCAyMjkuODgyODEyIEwgMTM4Ljk0NTMxMiAyNTIuMTMyODEyIEMgMTUwLjUyNzM0NCAyNjEuMzQzNzUgMTYyLjA1NDY4OCAyNjkuODYzMjgxIDE3NS4zMDg1OTQgMjc2LjYwNTQ2OSBMIDIxNi4zNTkzNzUgMjk3LjUwNzgxMiBDIDI0NC4wODU5MzggMjg1LjQ2MDkzOCAyNjkuMzAwNzgxIDI3MS45MDYyNSAyOTMuMTAxNTYyIDI1My44NjcxODggTCAyOTQuODkwNjI1IDIzMS41NDY4NzUgQyAyOTQuODU5Mzc1IDIzMS4xODc1IDI5NC44OTA2MjUgMjMwLjg1MTU2MiAyOTQuOTcyNjU2IDIzMC41NDY4NzUgTCAyOTUuMDE1NjI1IDIzMC4wMTk1MzEgTCAyOTUuMTAxNTYyIDIzMC4xOTE0MDYgQyAyOTYuNjQ4NDM4IDIyNi42MDE1NjIgMzA2LjIzMDQ2OSAyMjYuNTM5MDYyIDMwNi40NjA5MzggMjI0LjM2MzI4MSBDIDMwNy41NTQ2ODggMjE0LjI3MzQzOCAzMDcuNjQ4NDM4IDIwNC42NjAxNTYgMzA3LjYxNzE4OCAxOTQuMDcwMzEyICIvPgo8cGF0aCBmaWxsLXJ1bGU9Im5vbnplcm8iIGZpbGw9InJnYigxMDAlLCAxMDAlLCAxMDAlKSIgZmlsbC1vcGFjaXR5PSIxIiBkPSJNIDMwNi40NjA5MzggMjI0LjM2MzI4MSBDIDMwNi4yMjY1NjIgMjI2LjUzOTA2MiAyOTYuNjQ0NTMxIDIyNi42MDE1NjIgMjk1LjEwMTU2MiAyMzAuMTkxNDA2IEMgMjk1LjAzNTE1NiAyMzAuMzA0Njg4IDI5NC45OTYwOTQgMjMwLjQyMTg3NSAyOTQuOTcyNjU2IDIzMC41NDY4NzUgTCAyOTQuODkwNjI1IDIzMS41NDY4NzUgTCAyOTMuMTAxNTYyIDI1My44NjcxODggQyAyNjkuMjk2ODc1IDI3MS45MDYyNSAyNDQuMDg1OTM4IDI4NS40NjA5MzggMjE2LjM1OTM3NSAyOTcuNTA3ODEyIEwgMTc1LjMwODU5NCAyNzYuNjA1NDY5IEMgMTYyLjA1NDY4OCAyNjkuODYzMjgxIDE1MC41MjczNDQgMjYxLjM0Mzc1IDEzOC45NDUzMTIgMjUyLjEzMjgxMiBMIDEzNy43NDYwOTQgMjI5Ljg4MjgxMiBDIDEzNy43MTQ4NDQgMjI5LjIzMDQ2OSAxMzUuODUxNTYyIDIyOC4wMjM0MzggMTM0LjcyNjU2MiAyMjcuNzA3MDMxIEMgMTM0LjcxODc1IDIyNy43MDcwMzEgMTM0LjcwNzAzMSAyMjcuNzA3MDMxIDEzNC42OTUzMTIgMjI3LjY5NTMxMiBDIDEzMS45NzI2NTYgMjI2LjEyODkwNiAxMjcuNzUzOTA2IDIyNS43MzgyODEgMTI2LjE1NjI1IDIyNC40NDUzMTIgTCAxMjUuNzU3ODEyIDE5NS4yMTQ4NDQgTCAxNDkuMjAzMTI1IDE5Mi44NzEwOTQgTCAxNTMuNDEwMTU2IDE3OS4xNTYyNSBMIDE0My40Njg3NSAxNjYuNTU0Njg4IEMgMTUwLjE5MTQwNiAxNjAuNDg0Mzc1IDE1Ni42MzY3MTkgMTU0Ljg5ODQzOCAxNjMuNTAzOTA2IDE0OS4zNTU0NjkgTCAxNzUuNjY0MDYyIDE1OS42NzU3ODEgTCAxOTguMjQ2MDk0IDE1MC41MzUxNTYgTCAyMDAuOTgwNDY5IDEzMy45Mzc1IEwgMjMzLjIzMDQ2OSAxMzMuOTQ5MjE5IEwgMjM2LjcyMjY1NiAxNTIuMDUwNzgxIEwgMjU3LjMzOTg0NCAxNjAuMTk5MjE5IEwgMjY4LjYyNSAxNDkuOTg4MjgxIEwgMjg2LjYxMzI4MSAxNjQuNjUyMzQ0IEwgMjg5LjMzNTkzOCAxNjcuMjA3MDMxIEwgMjgyLjMwODU5NCAxNzYuNjgzNTk0IEMgMjgwLjExMzI4MSAxNzkuNjQ4NDM4IDI4MC43NjU2MjUgMTgyLjQxNDA2MiAyODMuMTA5Mzc1IDE4Ni4wMzUxNTYgTCAyNTAuMzA0Njg4IDE4My42OTkyMTkgQyAyMzQuNjA5Mzc1IDE3Mi4xMjg5MDYgMjE0Ljg1NTQ2OSAxNjguMDAzOTA2IDE5Ni44MjgxMjUgMTc1LjQyOTY4OCBDIDE4Ny41ODIwMzEgMTc5LjIzODI4MSAxODAuMzY3MTg4IDE4Ni4zODI4MTIgMTc4LjA3NDIxOSAxOTQuNjA1NDY5IEMgMTc1LjIxNDg0NCAyMDQuODUxNTYyIDE3Ny4yODUxNTYgMjE1LjE3OTY4OCAxODQuMTA5Mzc1IDIyMi43NDIxODggQyAxOTQuMzM1OTM4IDIzNC4wNzAzMTIgMjEwLjE2NDA2MiAyMzkuMzA4NTk0IDIyNC43ODUxNTYgMjM2LjE1MjM0NCBDIDIzNy4yODEyNSAyMzMuNDcyNjU2IDI0Ni43NTc4MTIgMjI2LjE5MTQwNiAyNDguMjg1MTU2IDIxMi45OTIxODggQyAyMzAuMTE3MTg4IDIxNC41NTg1OTQgMjI1Ljc0MjE4OCAyMjEuMDM5MDYyIDIwNy4wNzQyMTkgMjE5LjY3MTg3NSBMIDIwNi40NzI2NTYgMTg1Ljc2MTcxOSBMIDIzNS4yNSAxODguMzU5Mzc1IEwgMzA3LjYxNzE4OCAxOTQuMDcwMzEyIEMgMzA3LjY0ODQzOCAyMDQuNjYwMTU2IDMwNy41NTQ2ODggMjE0LjI3MzQzOCAzMDYuNDYwOTM4IDIyNC4zNjMyODEgTSAyODcuODk0NTMxIDE4NC41MTk1MzEgTCAyOTguMDM1MTU2IDE2NC43NjU2MjUgQyAyODguMjYxNzE5IDE1Ni4wNzgxMjUgMjc5LjUxMTcxOSAxNDkuMTQ0NTMxIDI2OS4xMzI4MTIgMTQxLjY1NjI1IEMgMjY0LjA5Mzc1IDE0NC40NDUzMTIgMjYwLjU0Njg3NSAxNDcuMTM2NzE5IDI1Ni4yNjU2MjUgMTUxLjA1ODU5NCBMIDI0My40NDUzMTIgMTQ2LjA0Mjk2OSBMIDI0MC41NjI1IDEyNy43NSBDIDIyNC41NTQ2ODggMTI0LjkwMjM0NCAyMDguMTAxNTYyIDEyNS41IDE5Mi4zOTA2MjUgMTI3LjQyNTc4MSBMIDE5MS4wMTE3MTkgMTQ0LjIyMjY1NiBMIDE3Ni42MTMyODEgMTUwLjcxNDg0NCBDIDE3MS4yNTc4MTIgMTQ2LjQwMjM0NCAxNjguMTY0MDYyIDE0NC4xNDA2MjUgMTYyLjc1NzgxMiAxNDAuNzUzOTA2IEMgMTUyLjM1NTQ2OSAxNDguNDYwOTM4IDE0My41NzQyMTkgMTU1LjYxMzI4MSAxMzQuMTc5Njg4IDE2NC41MDM5MDYgTCAxNDMuNDM3NSAxNzguMTY0MDYyIEMgMTQ0Ljg5ODQzOCAxODAuMzEyNSAxNDUuNzQyMTg4IDE4My43MTg3NSAxNDQuNDQ1MzEyIDE4Ni4wMTE3MTkgTCAxMTcuNjQ4NDM4IDE4OS40Mjk2ODggTCAxMTguMTA5Mzc1IDIyNC4zNzUgTCAxMzIuMzU5Mzc1IDIzNi4zMTI1IEMgMTMyLjQwMjM0NCAyNDIuMjIyNjU2IDEzMy44MjQyMTkgMjQ5LjE0NDUzMSAxMzQuNjEzMjgxIDI1NC4wMTE3MTkgQyAxNTkuOTI5Njg4IDI3NC45NzY1NjIgMTg3Ljg2NzE4OCAyOTAuMjA3MDMxIDIxNy4zOTA2MjUgMzA0LjA3MDMxMiBDIDI0Ni4yMTA5MzggMjg5LjEwMTU2MiAyNzMuNDg0Mzc1IDI3My44NzEwOTQgMjk4Ljc5Mjk2OSAyNTQuMjE0ODQ0IEwgMzAxLjAzMTI1IDIzNS43OTY4NzUgTCAzMTUuMDYyNSAyMjQuOTI5Njg4IEwgMzE2LjM5MDYyNSAxODguOTA2MjUgWiBNIDI4Ny44OTQ1MzEgMTg0LjUxOTUzMSAiLz4KPHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIxIiBzdHJva2UtbGluZWNhcD0iYnV0dCIgc3Ryb2tlLWxpbmVqb2luPSJtaXRlciIgc3Ryb2tlPSJyZ2IoMCUsIDguOTk5NjM0JSwgMjEuOTk4NTk2JSkiIHN0cm9rZS1vcGFjaXR5PSIxIiBzdHJva2UtbWl0ZXJsaW1pdD0iMTAiIGQ9Ik0gMC4wMDA5MzMxNzQgLTAuMDAxMDkxMTIgQyAtMC4yMzM4MzEgLTIuMTgwNDg4IC05LjgzMTc4NCAtMi4yNDMwOTIgLTExLjM3NzMxNyAtNS44Mzg5IEMgLTExLjQ0MzgzNCAtNS45NTIzNyAtMTEuNDgyOTYxIC02LjA2OTc1MiAtMTEuNTA2NDM3IC02LjE5NDk2IEwgLTExLjU4ODYwNSAtNy4xOTY2MjEgTCAtMTMuMzgwNjQgLTI5LjU1NDAyMiBDIC0zNy4yMjQ4ODIgLTQ3LjYyMzA1OSAtNjIuNDc3NzExIC02MS4yMDAyNjkgLTkwLjI1MDM0NSAtNzMuMjY3MTYyIEwgLTEzMS4zNjkzMzggLTUyLjMzMDA4NiBDIC0xNDQuNjQ1MjY3IC00NS41NzY2OTYgLTE1Ni4xOTE3NjUgLTM3LjA0MzAwOCAtMTY3Ljc5MzA0MiAtMjcuODE2NzY1IEwgLTE2OC45OTQyNTMgLTUuNTI5Nzk0IEMgLTE2OS4wMjU1NTUgLTQuODc2MzY2IC0xNzAuODkxOTMyIC0zLjY2NzMyOSAtMTcyLjAxODgwMiAtMy4zNTAzOTcgQyAtMTcyLjAyNjYyNyAtMy4zNTAzOTcgLTE3Mi4wMzgzNjUgLTMuMzUwMzk3IC0xNzIuMDUwMTA0IC0zLjMzODY1OSBDIC0xNzQuNzc3Mjg0IC0xLjc2OTY1IC0xNzkuMDAzMDQ0IC0xLjM3ODM3NiAtMTgwLjYwMzM1NSAtMC4wODMyNTg3IEwgLTE4MS4wMDI0NTQgMjkuMTk1NzggTCAtMTU3LjUxODE4NCAzMS41NDM0MjUgTCAtMTUzLjMwNDE2MyA0NS4yODEwNTggTCAtMTYzLjI2MjA4OCA1Ny45MDM1NTkgQyAtMTU2LjUyODI2MSA2My45ODM5NTkgLTE1MC4wNzIyMzkgNjkuNTc5MTc4IC0xNDMuMTkzNjQgNzUuMTMxMzU3IEwgLTEzMS4wMTMyNzggNjQuNzkzODk2IEwgLTEwOC4zOTM3MjQgNzMuOTQ5NzA5IEwgLTEwNS42NTQ4MDYgOTAuNTc0OTQ1IEwgLTczLjM1MTIxOCA5MC41NjMyMDcgTCAtNjkuODUzMjI4IDcyLjQzMTU2NiBMIC00OS4yMDE3ODIgNjQuMjY5NTg5IEwgLTM3Ljg5Nzg3NCA3NC40OTc0OTMgTCAtMTkuODc5NzAzIDU5LjgwOTA2NCBMIC0xNy4xNTI1MjIgNTcuMjUwMTMyIEwgLTI0LjE5MTU0MyA0Ny43NTc4MjMgQyAtMjYuMzkwNTAzIDQ0Ljc4ODA1MiAtMjUuNzM3MDc2IDQyLjAxNzgzMiAtMjMuMzg5NDMxIDM4LjM5MDcyMSBMIC01Ni4yNDg2MjggNDAuNzMwNTQgQyAtNzEuOTcwMDIgNTIuMzIwMDc4IC05MS43NTY3NSA1Ni40NTE5MzMgLTEwOS44MTQwNDkgNDkuMDEzODEyIEMgLTExOS4wNzU1MDYgNDUuMTk4ODkgLTEyNi4zMDIzMzkgMzguMDQyNDg3IC0xMjguNTk5MTE3IDI5LjgwNjE2OCBDIC0xMzEuNDYzMjQ0IDE5LjU0MzA0OSAtMTI5LjM4OTQ5MSA5LjE5Nzc2MiAtMTIyLjU1MzkzMyAxLjYyMjY5NiBDIC0xMTIuMzEwMzc4IC05LjcyNDI1MiAtOTYuNDU1OTUyIC0xNC45NzEyMzcgLTgxLjgxMDU2MyAtMTEuODA5NzQzIEMgLTY5LjI5MzcwNiAtOS4xMjU2MDMgLTU5LjgwMTM5NyAtMS44MzIyNTQgLTU4LjI3MTUxNSAxMS4zODg4OTcgQyAtNzYuNDY5NjcyIDkuODE5ODg4IC04MC44NTE5NDIgMy4zMjg2NTEgLTk5LjU1MDkzIDQuNjk4MTExIEwgLTEwMC4xNTM0OTIgMzguNjY0NjEzIEwgLTcxLjMyODMzMSAzNi4wNjI2NCBMIDEuMTU5MTA0IDMwLjM0MjIxMyBDIDEuMTkwNDA2IDE5LjczNDc3MyAxLjA5NjUwMSAxMC4xMDU1MTggMC4wMDA5MzMxNzQgLTAuMDAxMDkxMTIgWiBNIC0xOC41OTYzMjQgMzkuOTA4ODY1IEwgLTguNDM4ODQ5IDU5LjY5NTU5NSBDIC0xOC4yMjg1MjYgNjguMzk3NTMgLTI2Ljk5MzA2NSA3NS4zNDI2NDUgLTM3LjM4OTIxOCA4Mi44NDMzNjkgQyAtNDIuNDM2NjUzIDgwLjA0OTY3MiAtNDUuOTg5NDIyIDc3LjM1Mzc5NCAtNTAuMjc3Nzg2IDczLjQyNTQwMiBMIC02My4xMTk0MDEgNzguNDQ5MzYxIEwgLTY2LjAwNzAwMyA5Ni43NzI3MjYgQyAtODIuMDQxNDE1IDk5LjYyNTExNCAtOTguNTIxODc5IDk5LjAyNjQ2NSAtMTE0LjI1ODkyMyA5Ny4wOTc0ODQgTCAtMTE1LjY0MDEyIDgwLjI3MjY5OCBMIC0xMzAuMDYyNDgyIDczLjc2OTcyMyBDIC0xMzUuNDI2ODUgNzguMDg5Mzg5IC0xMzguNTI1NzQxIDgwLjM1NDg2NiAtMTQzLjk0MDk3NCA4My43NDcyMTIgQyAtMTU0LjM2MDYwMyA3Ni4wMjczNzUgLTE2My4xNTY0NDQgNjguODYzMTQ2IC0xNzIuNTY2NTg1IDU5Ljk1Nzc0OCBMIC0xNjMuMjkzMzkgNDYuMjc0ODk0IEMgLTE2MS44MzAwMjUgNDQuMTIyODg2IC0xNjAuOTg0ODczIDQwLjcxMDk3NyAtMTYyLjI4MzkwMyAzOC40MTQxOTggTCAtMTg5LjEyNTMwNCAzNC45OTA1NSBMIC0xODguNjYzNjAxIC0wLjAxMjgyOTMgTCAtMTc0LjM4OTkyMyAtMTEuOTcwMTY1IEMgLTE3NC4zNDY4ODIgLTE3Ljg5MDE0MiAtMTcyLjkyMjY0NSAtMjQuODIzNTE5IC0xNzIuMTMyMjcxIC0yOS42OTg3OTQgQyAtMTQ2Ljc3Mzc5OCAtNTAuNjk4NDczIC0xMTguNzg5ODc2IC02NS45NTQyNDkgLTg5LjIxNzM4MiAtNzkuODQwNTY2IEMgLTYwLjM0OTE4IC02NC44NDY5NDQgLTMzLjAzMDQyNCAtNDkuNTkxMTY4IC03LjY3OTc3NyAtMjkuOTAyMjU2IEwgLTUuNDM3Nzc2IC0xMS40NTM2ODMgTCA4LjYxNjc4OCAtMC41Njg0MzkgTCA5Ljk0NzEyIDM1LjUxNDg1NyBaIE0gLTE4LjU5NjMyNCAzOS45MDg4NjUgIiB0cmFuc2Zvcm09Im1hdHJpeCgwLjk5ODM0MSwgMCwgMCwgLTAuOTk4MzQxLCAzMDYuNDYwMDA2LCAyMjQuMzYyMTkyKSIvPgo8cGF0aCBmaWxsLXJ1bGU9Im5vbnplcm8iIGZpbGw9InJnYig5MC45OTg4NCUsIDkwLjU5OTA2JSwgOTAuNTk5MDYlKSIgZmlsbC1vcGFjaXR5PSIxIiBkPSJNIDI5NC45NzI2NTYgMjMwLjU0Njg3NSBMIDI5NC44OTA2MjUgMjMxLjU0Njg3NSBDIDI5NC44NTkzNzUgMjMxLjE4NzUgMjk0Ljg5MDYyNSAyMzAuODUxNTYyIDI5NC45NzI2NTYgMjMwLjU0Njg3NSAiLz4KPHBhdGggZmlsbC1ydWxlPSJub256ZXJvIiBmaWxsPSJyZ2IoOTAuOTk4ODQlLCA5MC41OTkwNiUsIDkwLjU5OTA2JSkiIGZpbGwtb3BhY2l0eT0iMSIgZD0iTSAyOTUuMTAxNTYyIDIzMC4xODc1IEMgMjk1LjAzOTA2MiAyMzAuMzA0Njg4IDI5NC45OTYwOTQgMjMwLjQyMTg3NSAyOTQuOTcyNjU2IDIzMC41NDY4NzUgTCAyOTUuMDE1NjI1IDIzMC4wMjM0MzggWiBNIDI5NS4xMDE1NjIgMjMwLjE4NzUgIi8+CjxwYXRoIGZpbGwtcnVsZT0ibm9uemVybyIgZmlsbD0icmdiKDEwMCUsIDEwMCUsIDEwMCUpIiBmaWxsLW9wYWNpdHk9IjEiIGQ9Ik0gMjM2LjY4MzU5NCAyNzAuNDEwMTU2IEwgMjQ3LjE4NzUgMjYyLjUzNTE1NiBDIDI0Mi41NjI1IDI2NC4wNTg1OTQgMjM4Ljc5Njg3NSAyNjUuNDQ1MzEyIDIzNC40OTYwOTQgMjY2LjQ3NjU2MiBDIDI0MC4yMzgyODEgMjYyLjg3MTA5NCAyNDQuNTM5MDYyIDI2MC40NzI2NTYgMjQ5Ljc0NjA5NCAyNTcuNjMyODEyIEMgMjQ5Ljk1NzAzMSAyNTkuMTU2MjUgMjQ5LjY1MjM0NCAyNjEuOTQ1MzEyIDI0OS4wNDI5NjkgMjYxLjk4ODI4MSBDIDI0OS42NzE4NzUgMjYyLjEzMjgxMiAyNTEuNzQyMTg4IDI2Mi42MTcxODggMjUzLjUgMjYzLjAxNTYyNSBDIDI0OC43ODkwNjIgMjY2LjE0MDYyNSAyNDQuMTA1NDY5IDI2OS40ODQzNzUgMjM2LjY4MzU5NCAyNzAuNDEwMTU2ICIvPgo8cGF0aCBmaWxsLXJ1bGU9Im5vbnplcm8iIGZpbGw9InJnYigxMDAlLCAxMDAlLCAxMDAlKSIgZmlsbC1vcGFjaXR5PSIxIiBkPSJNIDI4NS4wNDI5NjkgMjI3LjQwMjM0NCBMIDI4NS4wNjY0MDYgMjUyLjY0NDUzMSBDIDI3My40MjE4NzUgMjU5Ljk3NjU2MiAyNjIuMjMwNDY5IDI2Ny40ODgyODEgMjUwLjQ5MjE4OCAyNzMuNDEwMTU2IEMgMjM4LjAxOTUzMSAyODAuNjg3NSAyMjUuNSAyODcuMzQzNzUgMjIyLjA2MjUgMjg3Ljg4MjgxMiBDIDIyNS4wMzkwNjIgMjg1LjM3ODkwNiAyNTUuMjU3ODEyIDI2Ny43NjE3MTkgMjcwLjgyNDIxOSAyNTkuMTQ0NTMxIEwgMjgzLjAwMzkwNiAyNTEuMzYzMjgxIEMgMjc5LjcxMDkzOCAyNDcuMzQzNzUgMjc1LjgzMjAzMSAyNDMuMTQ4NDM4IDI3MS40NDUzMTIgMjM4Ljg1NTQ2OSBDIDI3Ni44NzEwOTQgMjMzLjU1NDY4OCAyODAuNzUzOTA2IDIyNi45NjA5MzggMjgyLjAzNTE1NiAyMTguNjUyMzQ0IEwgMjk5Ljg5NDUzMSAyMjAuNTc0MjE5IEMgMjk1Ljg1OTM3NSAyMjcuMTYwMTU2IDI5MC43NjU2MjUgMjI2LjA3ODEyNSAyODUuMDQyOTY5IDIyNy40MDIzNDQgIi8+CjxwYXRoIGZpbGwtcnVsZT0ibm9uemVybyIgZmlsbD0icmdiKDEwMCUsIDEwMCUsIDEwMCUpIiBmaWxsLW9wYWNpdHk9IjEiIGQ9Ik0gMjA5Ljg1MTU2MiAyODYuNzY1NjI1IEMgMjA5LjU2NjQwNiAyODYuNzY1NjI1IDIwOS4zMjQyMTkgMjg2LjUyNzM0NCAyMDkuMzI0MjE5IDI4Ni4yNDIxODggQyAyMDkuMzI0MjE5IDI4NS45NDUzMTIgMjA5LjU2NjQwNiAyODUuNzE0ODQ0IDIwOS44NTE1NjIgMjg1LjcxNDg0NCBDIDIxMC4xNDQ1MzEgMjg1LjcxNDg0NCAyMTAuMzc1IDI4NS45NDUzMTIgMjEwLjM3NSAyODYuMjQyMTg4IEMgMjEwLjM3NSAyODYuNTI3MzQ0IDIxMC4xNDQ1MzEgMjg2Ljc2NTYyNSAyMDkuODUxNTYyIDI4Ni43NjU2MjUgTSAxNzguNzA3MDMxIDI2OC4yNDYwOTQgTCAxNTEuMDkzNzUgMjUxLjA5NzY1NiBMIDE2MS45MTc5NjkgMjM5LjU1MDc4MSBDIDE1OC4wMTU2MjUgMjMzLjY2MDE1NiAxNTUuMDgyMDMxIDIyNy40MzM1OTQgMTUyLjMzNTkzOCAyMTkuOTY0ODQ0IEMgMTQ2Ljg5ODQzOCAyMjAuMTU2MjUgMTQwLjc5Njg3NSAyMjAuNjQwNjI1IDEzNS4yMjI2NTYgMjIxLjM1NTQ2OSBDIDEzOC41NjY0MDYgMjI3LjI0NjA5NCAxNDMuMjg5MDYyIDIyNS4yMjI2NTYgMTQ4LjA2NjQwNiAyMjYuOTYwOTM4IEMgMTQ5Ljc1IDIzNS4xOTUzMTIgMTQ5LjQ3NjU2MiAyNDMuNDg0Mzc1IDE0OC40MjE4NzUgMjUyLjE5NTMxMiBDIDE0OS42NTIzNDQgMjUzLjI4OTA2MiAxNTUuMzYzMjgxIDI1Ni43ODkwNjIgMTYyLjA1NDY4OCAyNjAuNjQwNjI1IEMgMTY3LjQwNjI1IDI2NC41NTA3ODEgMTczLjA3ODEyNSAyNjcuNzYxNzE5IDE3OC43MzgyODEgMjcwLjU3ODEyNSBDIDE5Mi4xNDg0MzggMjc4LjQ0NTMxMiAyMDguMTg3NSAyODcuMzEyNSAyMTEuNTk3NjU2IDI4Ny4zMTI1IEMgMjExLjg3ODkwNiAyODUuNjA5Mzc1IDE5My42NzE4NzUgMjc1Ljg3MTA5NCAxNzguNzA3MDMxIDI2OC4yNDYwOTQgIi8+CjxwYXRoIGZpbGwtcnVsZT0ibm9uemVybyIgZmlsbD0icmdiKDEwMCUsIDEwMCUsIDEwMCUpIiBmaWxsLW9wYWNpdHk9IjEiIGQ9Ik0gMTg4LjU1MDc4MSAyNjIuNTU0Njg4IEMgMTkyLjUxNTYyNSAyNjUuNDA2MjUgMTk1LjgzOTg0NCAyNjcuNjMyODEyIDE5OS4yMDcwMzEgMjcwLjUxNTYyNSBDIDE5Mi45MTQwNjIgMjY3Ljk4MDQ2OSAxODguNDQ1MzEyIDI2NS45MTAxNTYgMTgzLjA4OTg0NCAyNjMuMzYzMjgxIEMgMTg0LjIzODI4MSAyNjIuMjUgMTg2LjgwNDY4OCAyNjAuODIwMzEyIDE4Ny4wNTQ2ODggMjYxLjQyOTY4OCBDIDE4Ni44MzU5MzggMjYwLjkxNDA2MiAxODUuOTcyNjU2IDI1OC44NzEwOTQgMTg1LjI0NjA5NCAyNTcuMTU2MjUgQyAxOTAuNTQ2ODc1IDI1OS4xMzY3MTkgMTk1Ljk5NjA5NCAyNjAuOTc2NTYyIDIwMS4xMDkzNzUgMjY2LjQzNzUgWiBNIDE4OC41NTA3ODEgMjYyLjU1NDY4OCAiLz4KPHBhdGggZmlsbC1ydWxlPSJub256ZXJvIiBmaWxsPSJyZ2IoMTAwJSwgMTAwJSwgMTAwJSkiIGZpbGwtb3BhY2l0eT0iMSIgZD0iTSAyMTcuMDE5NTMxIDI2My4yODkwNjIgTCAyMTguNzgxMjUgMjY4LjcxODc1IEwgMjI0LjQ5MjE4OCAyNjguNzE4NzUgTCAyMTkuODcxMDk0IDI3Mi4wNzQyMTkgTCAyMjEuNjM2NzE5IDI3Ny41MDM5MDYgTCAyMTcuMDE5NTMxIDI3NC4xNDg0MzggTCAyMTIuMzk4NDM4IDI3Ny41MDM5MDYgTCAyMTQuMTY0MDYyIDI3Mi4wNzQyMTkgTCAyMDkuNTQyOTY5IDI2OC43MTg3NSBMIDIxNS4yNTM5MDYgMjY4LjcxODc1IFogTSAyMTcuMDE5NTMxIDI2My4yODkwNjIgIi8+CjxnIGZpbGw9InJnYigxMDAlLCAxMDAlLCAxMDAlKSIgZmlsbC1vcGFjaXR5PSIxIj4KPHVzZSB4bGluazpocmVmPSIjZ2x5cGgtMC0wIiB4PSI4Mi45OTkzMTYiIHk9IjEzNC4wODI4MDMiLz4KPC9nPgo8ZyBmaWxsPSJyZ2IoMTAwJSwgMTAwJSwgMTAwJSkiIGZpbGwtb3BhY2l0eT0iMSI+Cjx1c2UgeGxpbms6aHJlZj0iI2dseXBoLTEtMCIgeD0iMTAzLjgyMzExNCIgeT0iMTA5LjE3NTk4OSIvPgo8L2c+CjxnIGZpbGw9InJnYigxMDAlLCAxMDAlLCAxMDAlKSIgZmlsbC1vcGFjaXR5PSIxIj4KPHVzZSB4bGluazpocmVmPSIjZ2x5cGgtMi0wIiB4PSIxMjkuMTkwMDY0IiB5PSI4OS4yODQ3NDEiLz4KPC9nPgo8ZyBmaWxsPSJyZ2IoMTAwJSwgMTAwJSwgMTAwJSkiIGZpbGwtb3BhY2l0eT0iMSI+Cjx1c2UgeGxpbms6aHJlZj0iI2dseXBoLTMtMCIgeD0iMTU1LjMxMzY1NiIgeT0iNzUuNjExMTYyIi8+CjwvZz4KPGcgZmlsbD0icmdiKDEwMCUsIDEwMCUsIDEwMCUpIiBmaWxsLW9wYWNpdHk9IjEiPgo8dXNlIHhsaW5rOmhyZWY9IiNnbHlwaC00LTAiIHg9IjE4Ni4wODI5MjkiIHk9IjY2LjQzMTYxNSIvPgo8L2c+CjxnIGZpbGw9InJnYigxMDAlLCAxMDAlLCAxMDAlKSIgZmlsbC1vcGFjaXR5PSIxIj4KPHVzZSB4bGluazpocmVmPSIjZ2x5cGgtNS0wIiB4PSIyMTguMTgyODkiIHk9IjYzLjI5ODEyMiIvPgo8L2c+CjxnIGZpbGw9InJnYigxMDAlLCAxMDAlLCAxMDAlKSIgZmlsbC1vcGFjaXR5PSIxIj4KPHVzZSB4bGluazpocmVmPSIjZ2x5cGgtNi0wIiB4PSIyNTAuMzY2NzEyIiB5PSI2Ni4zODMyOTUiLz4KPC9nPgo8ZyBmaWxsPSJyZ2IoMTAwJSwgMTAwJSwgMTAwJSkiIGZpbGwtb3BhY2l0eT0iMSI+Cjx1c2UgeGxpbms6aHJlZj0iI2dseXBoLTctMCIgeD0iMjc5LjAxMDUxNyIgeT0iNzQuNDE0ODUiLz4KPC9nPgo8ZyBmaWxsPSJyZ2IoMTAwJSwgMTAwJSwgMTAwJSkiIGZpbGwtb3BhY2l0eT0iMSI+Cjx1c2UgeGxpbms6aHJlZj0iI2dseXBoLTgtMCIgeD0iMzA3Ljg1NTE4OCIgeT0iODkuOTI4NjcxIi8+CjwvZz4KPGcgZmlsbD0icmdiKDEwMCUsIDEwMCUsIDEwMCUpIiBmaWxsLW9wYWNpdHk9IjEiPgo8dXNlIHhsaW5rOmhyZWY9IiNnbHlwaC05LTAiIHg9IjMxNC44MjExMTMiIHk9IjkzLjY0ODU5Ii8+CjwvZz4KPGcgZmlsbD0icmdiKDEwMCUsIDEwMCUsIDEwMCUpIiBmaWxsLW9wYWNpdHk9IjEiPgo8dXNlIHhsaW5rOmhyZWY9IiNnbHlwaC0xMC0wIiB4PSIzMzkuMDI0MDk2IiB5PSIxMTQuODM4ODgiLz4KPC9nPgo8cGF0aCBmaWxsLXJ1bGU9Im5vbnplcm8iIGZpbGw9InJnYigxMDAlLCAxMDAlLCAxMDAlKSIgZmlsbC1vcGFjaXR5PSIxIiBkPSJNIDU0LjczMDQ2OSAxNjkuODU5Mzc1IEwgNjEuMTUyMzQ0IDE4OS42MTcxODggTCA4MS45Mjk2ODggMTg5LjYxNzE4OCBMIDY1LjEyMTA5NCAyMDEuODI4MTI1IEwgNzEuNTM5MDYyIDIyMS41ODk4NDQgTCA1NC43MzA0NjkgMjA5LjM3ODkwNiBMIDM3LjkyMTg3NSAyMjEuNTg5ODQ0IEwgNDQuMzQzNzUgMjAxLjgyODEyNSBMIDI3LjUzNTE1NiAxODkuNjE3MTg4IEwgNDguMzEyNSAxODkuNjE3MTg4IFogTSA1NC43MzA0NjkgMTY5Ljg1OTM3NSAiLz4KPHBhdGggZmlsbC1ydWxlPSJub256ZXJvIiBmaWxsPSJyZ2IoMTAwJSwgMTAwJSwgMTAwJSkiIGZpbGwtb3BhY2l0eT0iMSIgZD0iTSAzNzYuNjMyODEyIDE3MC4wMzEyNSBMIDM4My4wNTQ2ODggMTg5Ljc4OTA2MiBMIDQwMy44MzIwMzEgMTg5Ljc4OTA2MiBMIDM4Ny4wMTk1MzEgMjAyLjAwMzkwNiBMIDM5My40NDE0MDYgMjIxLjc2MTcxOSBMIDM3Ni42MzI4MTIgMjA5LjU1MDc4MSBMIDM1OS44MjQyMTkgMjIxLjc2MTcxOSBMIDM2Ni4yNDYwOTQgMjAyLjAwMzkwNiBMIDM0OS40Mzc1IDE4OS43ODkwNjIgTCAzNzAuMjE0ODQ0IDE4OS43ODkwNjIgWiBNIDM3Ni42MzI4MTIgMTcwLjAzMTI1ICIvPgo8cGF0aCBmaWxsLXJ1bGU9Im5vbnplcm8iIGZpbGw9InJnYigxMDAlLCAxMDAlLCAxMDAlKSIgZmlsbC1vcGFjaXR5PSIxIiBkPSJNIDM3OS44NTU0NjkgMzA2LjEzNjcxOSBDIDMwNy45MjE4NzUgNDMyLjI1IDEyNi4xMTMyODEgNDMyLjI1IDU0LjE4MzU5NCAzMDYuMTM2NzE5IEMgNjguNjk1MzEyIDI5Ny44NTkzNzUgODMuMjAzMTI1IDI4OS41ODIwMzEgOTcuNzE0ODQ0IDI4MS4zMDQ2ODggQyAxNTAuNDE3OTY5IDM3My42OTkyMTkgMjgzLjYxNzE4OCAzNzMuNjk5MjE5IDMzNi4zMTY0MDYgMjgxLjMwNDY4OCBDIDM1MC44MzIwMzEgMjg5LjU4MjAzMSAzNjUuMzQzNzUgMjk3Ljg1OTM3NSAzNzkuODU1NDY5IDMwNi4xMzY3MTkgIi8+CjxnIGZpbGw9InJnYigwJSwgOC45OTk2MzQlLCAyMS45OTg1OTYlKSIgZmlsbC1vcGFjaXR5PSIxIj4KPHVzZSB4bGluazpocmVmPSIjZ2x5cGgtMTEtMCIgeD0iNjkuNTMyMzkzIiB5PSIzMDcuOTM5OTE2Ii8+CjwvZz4KPGcgZmlsbD0icmdiKDAlLCA4Ljk5OTYzNCUsIDIxLjk5ODU5NiUpIiBmaWxsLW9wYWNpdHk9IjEiPgo8dXNlIHhsaW5rOmhyZWY9IiNnbHlwaC0xMi0wIiB4PSI4Ny44NTg0NDIiIHk9IjMzMi42ODE1MDUiLz4KPC9nPgo8ZyBmaWxsPSJyZ2IoMCUsIDguOTk5NjM0JSwgMjEuOTk4NTk2JSkiIGZpbGwtb3BhY2l0eT0iMSI+Cjx1c2UgeGxpbms6aHJlZj0iI2dseXBoLTEzLTAiIHg9IjExMC41NDIzNSIgeT0iMzUzLjQxMzE1NiIvPgo8L2c+CjxnIGZpbGw9InJnYigwJSwgOC45OTk2MzQlLCAyMS45OTg1OTYlKSIgZmlsbC1vcGFjaXR5PSIxIj4KPHVzZSB4bGluazpocmVmPSIjZ2x5cGgtMTQtMCIgeD0iMTM2LjY0OTM2OSIgeT0iMzY5LjY2NzQ0OCIvPgo8L2c+CjxnIGZpbGw9InJnYigwJSwgOC45OTk2MzQlLCAyMS45OTg1OTYlKSIgZmlsbC1vcGFjaXR5PSIxIj4KPHVzZSB4bGluazpocmVmPSIjZ2x5cGgtMTUtMCIgeD0iMTY0Ljk1MDA0NCIgeT0iMzgwLjkyMjY0NiIvPgo8L2c+CjxnIGZpbGw9InJnYigwJSwgOC45OTk2MzQlLCAyMS45OTg1OTYlKSIgZmlsbC1vcGFjaXR5PSIxIj4KPHVzZSB4bGluazpocmVmPSIjZ2x5cGgtMTYtMCIgeD0iMTkxLjUwMzUyMiIgeT0iMzg2LjQ1MjU1NyIvPgo8L2c+CjxnIGZpbGw9InJnYigwJSwgOC45OTk2MzQlLCAyMS45OTg1OTYlKSIgZmlsbC1vcGFjaXR5PSIxIj4KPHVzZSB4bGluazpocmVmPSIjZ2x5cGgtMTctMCIgeD0iMjAwLjEwMzUzMiIgeT0iMzg4LjAwMzE4Ii8+CjwvZz4KPGcgZmlsbD0icmdiKDAlLCA4Ljk5OTYzNCUsIDIxLjk5ODU5NiUpIiBmaWxsLW9wYWNpdHk9IjEiPgo8dXNlIHhsaW5rOmhyZWY9IiNnbHlwaC0xOC0wIiB4PSIyMzAuMzIwOTIxIiB5PSIzODguNTcwNjM3Ii8+CjwvZz4KPGcgZmlsbD0icmdiKDAlLCA4Ljk5OTYzNCUsIDIxLjk5ODU5NiUpIiBmaWxsLW9wYWNpdHk9IjEiPgo8dXNlIHhsaW5rOmhyZWY9IiNnbHlwaC0xOS0wIiB4PSIyNTkuNjc0NDQ2IiB5PSIzODMuODk2NzA0Ii8+CjwvZz4KPGcgZmlsbD0icmdiKDAlLCA4Ljk5OTYzNCUsIDIxLjk5ODU5NiUpIiBmaWxsLW9wYWNpdHk9IjEiPgo8dXNlIHhsaW5rOmhyZWY9IiNnbHlwaC0yMC0wIiB4PSIyNzEuODYyMTk1IiB5PSIzODEuMDY5NDAyIi8+CjwvZz4KPGcgZmlsbD0icmdiKDAlLCA4Ljk5OTYzNCUsIDIxLjk5ODU5NiUpIiBmaWxsLW9wYWNpdHk9IjEiPgo8dXNlIHhsaW5rOmhyZWY9IiNnbHlwaC0yMS0wIiB4PSIyOTguMDIxOTI3IiB5PSIzNzAuODc0OTQxIi8+CjwvZz4KPGcgZmlsbD0icmdiKDAlLCA4Ljk5OTYzNCUsIDIxLjk5ODU5NiUpIiBmaWxsLW9wYWNpdHk9IjEiPgo8dXNlIHhsaW5rOmhyZWY9IiNnbHlwaC0yMi0wIiB4PSIzMjIuNjAxMTg1IiB5PSIzNTYuNDY0Nzg2Ii8+CjwvZz4KPGcgZmlsbD0icmdiKDAlLCA4Ljk5OTYzNCUsIDIxLjk5ODU5NiUpIiBmaWxsLW9wYWNpdHk9IjEiPgo8dXNlIHhsaW5rOmhyZWY9IiNnbHlwaC0yMy0wIiB4PSIzNDYuNDQ2MjYzIiB5PSIzMzYuMTM0NzY3Ii8+CjwvZz4KPC9zdmc+Cg==" alt="AstroGenius Robotics Team" id="astrogenius-logo">
+        <div class="brand">
+            <h1>AstroGenius <span>WRO Tool</span></h1>
+            <small>Route planner for the WRO field mat</small>
+        </div>
+        <div class="topbar-actions">
+            <input type="file" id="map-upload" class="file-input" accept="image/*,.pdf,application/pdf">
+            <label class="btn btn-primary" for="map-upload">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>
+                <span class="btn-label">Load map</span>
+            </label>
+            <button class="btn btn-ghost" type="button" onclick="clearRoute()" title="Clear the route (you can undo)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg>
+                <span class="btn-label">Clear route</span>
+            </button>
+        </div>
+    </header>
+
+    <div id="center">
+        <main id="main-content">
+            <div id="map-container">
+                <img src="" alt="Field map" class="map active" id="elementary-map">
+                <canvas id="canvas"></canvas>
+                <div class="map-tools" role="toolbar" aria-label="Map tools">
+                    <button type="button" id="undo-btn" title="Undo (Ctrl+Z)" aria-label="Undo" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+                    <button type="button" id="redo-btn" title="Redo (Ctrl+Shift+Z)" aria-label="Redo" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
+                    <span class="tools-sep" aria-hidden="true"></span>
+                    <button type="button" id="zoom-out-btn" title="Zoom out (-)" aria-label="Zoom out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+                    <span id="zoom-level" aria-live="polite">100%</span>
+                    <button type="button" id="zoom-in-btn" title="Zoom in (+)" aria-label="Zoom in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+                    <button type="button" id="zoom-fit-btn" title="Fit map (0)" aria-label="Fit map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+                </div>
+                <div id="lineX"></div>
+                <div id="lineY"></div>
+                <div id="empty-state">
+                    <div class="empty-card">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg>
+                        <h2>Load your field map</h2>
+                        <p>Use the official mat as an image or PDF, then click on it to draw the robot's route.</p>
+                        <label class="btn btn-primary" for="map-upload">Load map</label>
+                    </div>
+                </div>
+            </div>
+            <div id="statusbar">
+                <span>Cursor <b id="cursor-pos">–</b></span>
+                <span>Scale <b id="scale-info">–</b></span>
+                <span id="file-name">No file selected</span>
+            </div>
+        </main>
+
+        <aside id="center-bar">
+            <!-- Route plan (action list) -->
+            <section id="action-list-section" class="panel">
+                <h3>Route plan <span class="hint" id="step-count"></span></h3>
+                <div class="total">
+                    <span class="total-value" id="total-value">0</span>
+                    <span class="total-unit" id="total-unit">mm</span>
+                    <span class="total-meta" id="total-meta">total distance</span>
+                </div>
+                <ul id="action-list">
+                    <li class="empty">Click on the map to start</li>
+                </ul>
+            </section>
+
+            <!-- Field mats -->
+            <section class="panel" id="mats-section">
+                <h3>Field mats</h3>
+                <div class="field">
+                    <span class="field-label">Official WRO RoboMission mats</span>
+                    <div class="segmented three" id="category-picker" role="group" aria-label="Age group">
+                        <button type="button" data-cat="Elementary" aria-pressed="true">Elementary</button>
+                        <button type="button" data-cat="Junior" aria-pressed="false">Junior</button>
+                        <button type="button" data-cat="Senior" aria-pressed="false">Senior</button>
+                    </div>
+                    <div class="official-row">
+                        <select id="season-select" aria-label="Season">
+                            <option value="2026">2026</option>
+                            <option value="2025">2025</option>
+                            <option value="2024">2024</option>
+                        </select>
+                        <button class="btn btn-wide" id="load-official-btn" type="button">Open Elementary 2026 mat</button>
+                    </div>
+                    <p class="note" id="official-note" hidden></p>
+                </div>
+                <div class="field">
+                    <span class="field-label">My mats, saved on this device</span>
+                    <ul id="my-mats">
+                        <li class="empty">Maps you load are saved here and work offline.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- Robot and map setup -->
+            <section class="panel" id="setup-section">
+                <h3>Setup</h3>
+                <div class="field">
+                    <span class="field-label">Show distances as</span>
+                    <select id="calculation-mode">
+                        <option value="distance">Distance (mm)</option>
+                        <option value="rotations">Rotations</option>
+                    </select>
+                    <div class="segmented" role="group" aria-label="Show distances as">
+                        <button type="button" data-mode="distance" aria-pressed="true">Millimeters</button>
+                        <button type="button" data-mode="rotations" aria-pressed="false">Wheel rotations</button>
+                    </div>
+                </div>
+                <div class="field">
+                    <span class="field-label">Robot faces at the start</span>
+                    <div class="segmented five" id="heading-picker" role="group" aria-label="Robot faces at the start">
+                        <button type="button" data-heading="none" aria-pressed="true">Not set</button>
+                        <button type="button" data-heading="-90" aria-pressed="false" aria-label="Up" title="Up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+                        <button type="button" data-heading="0" aria-pressed="false" aria-label="Right" title="Right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+                        <button type="button" data-heading="90" aria-pressed="false" aria-label="Down" title="Down"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>
+                        <button type="button" data-heading="180" aria-pressed="false" aria-label="Left" title="Left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+                    </div>
+                </div>
+                <div class="field-row">
+                    <div class="field">
+                        <label for="Wheel-Diameter">Wheel diameter</label>
+                        <div class="input-wrap">
+                            <input type="text" inputmode="decimal" id="Wheel-Diameter" value="62.4">
+                            <span class="unit">mm</span>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label for="map-width">Real map width</label>
+                        <div class="input-wrap">
+                            <input type="text" inputmode="decimal" id="map-width" value="2362">
+                            <span class="unit">mm</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Saved routes -->
+            <section class="panel" id="saved-routes-section">
+                <h3>Saved routes</h3>
+                <ul id="saved-routes-list">
+                    <li class="empty">No saved routes.</li>
+                </ul>
+                <button class="btn btn-primary btn-wide" id="save-route-btn" type="button">Save current route</button>
+                <div class="route-actions">
+                    <button class="btn" id="export-route-btn" type="button" title="Download the route on screen as a file">Export</button>
+                    <input type="file" id="import-routes" class="file-input" accept=".json,application/json" multiple>
+                    <label class="btn" for="import-routes" title="Add routes from exported files">Import</label>
+                    <button class="btn" id="delete-all-routes-btn" type="button">Delete all</button>
+                </div>
+                <p class="note" id="routes-note" hidden></p>
+            </section>
+
+            <div class="credit">Made by AstroGenius Robotics Team, Brazil<span id="offline-status"></span></div>
+        </aside>
+    </div>
+
+    <script>
+        // --- ELEMENTS ---
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const mapContainer = document.getElementById('map-container');
+        const mapImage = document.getElementById('elementary-map');
+        const emptyState = document.getElementById('empty-state');
+
+        const lineX = document.getElementById('lineX');
+        const lineY = document.getElementById('lineY');
+        const mapWidthInput = document.getElementById('map-width');
+        const actionList = document.getElementById('action-list');
+        const calculationModeSelect = document.getElementById('calculation-mode');
+        const wheelDiameterInput = document.getElementById('Wheel-Diameter');
+        const cursorPosEl = document.getElementById('cursor-pos');
+        const scaleInfoEl = document.getElementById('scale-info');
+        const zoomLabel = document.getElementById('zoom-level');
+        const undoBtn = document.getElementById('undo-btn');
+        const redoBtn = document.getElementById('redo-btn');
+
+        const NAVY = '#001738';
+        const GOLD = '#f5b700';
+        const FONT = "'Saira', 'Segoe UI', system-ui, sans-serif";
+
+        // Route state. Points are stored relative to the map image (see toMap).
+        let points = [];
+        // Direction the robot faces at the start, in screen degrees
+        // (0 = right, 90 = down, -90 = up, 180 = left). null = not set.
+        let startHeading = null;
+
+        let mousePos = null;   // hover position (mouse only), for the live preview
+        const pointers = new Map(); // active mouse/touch/pen pointers on the map
+        let hoverIndex = -1;        // route point under the mouse
+        let dpr = window.devicePixelRatio || 1;
+        let cssWidth = 0, cssHeight = 0;
+
+        // View: zoom level and the map point (in map widths) shown at the centre
+        const view = { z: 1, cu: null, cv: null };
+        const MIN_ZOOM = 1, MAX_ZOOM = 8;
+
+        const ICONS = {
+            move: '<svg class="step-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V4M6 10l6-6 6 6"/></svg>',
+            right: '<svg class="step-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5"/><path d="M20 12a8 8 0 1 0-2.3 5.7"/></svg>',
+            left: '<svg class="step-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7v5h5"/><path d="M4 12a8 8 0 1 1 2.3 5.7"/></svg>'
+        };
+
+        // --- GEOMETRY ---
+        function mapLoaded() {
+            return mapImage.classList.contains('loaded') && mapImage.naturalWidth > 0;
+        }
+
+        // Map aspect ratio (height / width)
+        function mapAspect() {
+            if (mapLoaded()) return mapImage.naturalHeight / mapImage.naturalWidth;
+            return cssWidth ? cssHeight / cssWidth : 0.5;
+        }
+
+        // Size of the map when it fits the container (zoom 1)
+        function fitWidth() {
+            const a = mapAspect();
+            return Math.min(cssWidth, cssHeight / a);
+        }
+
+        // Where the map is drawn on screen, after zoom and pan
+        function getMapRect() {
+            const a = mapAspect();
+            const w = fitWidth() * view.z;
+            const h = w * a;
+            const cu = view.cu === null ? 0.5 : view.cu;
+            const cv = view.cv === null ? a / 2 : view.cv;
+            return { x: cssWidth / 2 - cu * w, y: cssHeight / 2 - cv * w, w, h };
+        }
+
+        function clampView() {
+            const a = mapAspect();
+            view.z = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, view.z));
+            if (view.z <= MIN_ZOOM + 1e-6) { view.cu = null; view.cv = null; return; }
+            const w = fitWidth() * view.z;
+            // Keep the map covering the view where it can; centre it where it can't
+            const halfU = cssWidth / 2 / w, halfV = cssHeight / 2 / w;
+            const cu = view.cu === null ? 0.5 : view.cu;
+            const cv = view.cv === null ? a / 2 : view.cv;
+            view.cu = halfU * 2 >= 1 ? 0.5 : Math.min(1 - halfU, Math.max(halfU, cu));
+            view.cv = halfV * 2 >= a ? a / 2 : Math.min(a - halfV, Math.max(halfV, cv));
+        }
+
+        // Zoom by a factor, keeping the map point under (px, py) in place
+        function zoomAt(factor, px, py) {
+            const r = getMapRect();
+            const u = (px - r.x) / r.w, v = (py - r.y) / r.w;
+            view.z = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, view.z * factor));
+            const w = fitWidth() * view.z;
+            view.cu = (cssWidth / 2 - (px - u * w)) / w;
+            view.cv = (cssHeight / 2 - (py - v * w)) / w;
+            clampView();
+            draw();
+        }
+
+        function panBy(dx, dy) {
+            if (view.z <= MIN_ZOOM) return;
+            const r = getMapRect();
+            const a = mapAspect();
+            view.cu = (view.cu === null ? 0.5 : view.cu) - dx / r.w;
+            view.cv = (view.cv === null ? a / 2 : view.cv) - dy / r.w;
+            clampView();
+            draw();
+        }
+
+        function resetView() {
+            view.z = 1; view.cu = null; view.cv = null;
+            draw();
+        }
+
+        function mmPerMapWidth() {
+            return parseFloat(mapWidthInput.value) || 2362;
+        }
+
+        // Millimetres per screen pixel at the current zoom
+        function getScale() {
+            return mmPerMapWidth() / getMapRect().w;
+        }
+
+        // Route points are stored relative to the map image, not the screen:
+        // u = 0..1 across the map width, v = distance down, in map widths.
+        // This keeps the route on the same spot of the mat after a resize, a zoom,
+        // a phone rotation, or when a saved route is opened on another device.
+        function toMap(px) {
+            const r = getMapRect();
+            return { u: (px.x - r.x) / r.w, v: (px.y - r.y) / r.w };
+        }
+        function toPx(pt) {
+            const r = getMapRect();
+            return { x: r.x + pt.u * r.w, y: r.y + pt.v * r.w };
+        }
+
+        function formatDistance(distanceMm) {
+            if (calculationModeSelect.value === 'rotations') {
+                const wheelDiameter = parseFloat(wheelDiameterInput.value) || 1;
+                return { value: (distanceMm / (wheelDiameter * Math.PI)).toFixed(2), unit: 'rot' };
+            }
+            return { value: distanceMm.toFixed(1), unit: 'mm' };
+        }
+
+        function normalizeDeg(d) {
+            while (d <= -180) d += 360;
+            while (d > 180) d -= 360;
+            return d;
+        }
+
+        function headingOf(p1, p2) {
+            return Math.atan2(p2.y - p1.y, p2.x - p1.x) * 180 / Math.PI;
+        }
+
+        // Turn needed at p1 to head to p2 (positive = clockwise = right).
+        // At the start point the robot's start heading is used, if set.
+        // Without one, the first segment shows its absolute direction.
+        function turnAt(p0, p1, p2) {
+            if (p0) return normalizeDeg(headingOf(p1, p2) - headingOf(p0, p1));
+            if (startHeading !== null) return normalizeDeg(headingOf(p1, p2) - startHeading);
+            return headingOf(p1, p2);
+        }
+
+        function resizeCanvas() {
+            dpr = window.devicePixelRatio || 1;
+            cssWidth = mapContainer.clientWidth;
+            cssHeight = mapContainer.clientHeight;
+            canvas.width = Math.round(cssWidth * dpr);
+            canvas.height = Math.round(cssHeight * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            clampView();
+            draw();
+        }
+
+        // --- UNDO / REDO ---
+        let undoStack = [], redoStack = [];
+        function snapshot() {
+            return JSON.stringify({ points, startHeading });
+        }
+        function restore(s) {
+            const o = JSON.parse(s);
+            points = o.points;
+            startHeading = o.startHeading;
+            syncHeadingButtons();
+            draw();
+        }
+        // Record a change: pass the state from before it
+        function commit(before) {
+            if (before === snapshot()) return;
+            undoStack.push(before);
+            if (undoStack.length > 200) undoStack.shift();
+            redoStack = [];
+            updateHistoryButtons();
+        }
+        function change(fn) {
+            const before = snapshot();
+            fn();
+            commit(before);
+            draw();
+        }
+        function undo() {
+            if (!undoStack.length) return;
+            redoStack.push(snapshot());
+            restore(undoStack.pop());
+            updateHistoryButtons();
+        }
+        function redo() {
+            if (!redoStack.length) return;
+            undoStack.push(snapshot());
+            restore(redoStack.pop());
+            updateHistoryButtons();
+        }
+        function clearHistory() {
+            undoStack = []; redoStack = [];
+            updateHistoryButtons();
+        }
+        function updateHistoryButtons() {
+            undoBtn.disabled = undoStack.length === 0;
+            redoBtn.disabled = redoStack.length === 0;
+        }
+
+        // --- ROUTE PLAN ---
+        function addStep(cls, icon, label, value) {
+            const li = document.createElement('li');
+            li.className = cls;
+            li.innerHTML = `<span class="step-no">${actionList.children.length + 1}</span>${icon}` +
+                `<span class="step-label">${label}</span><span class="step-value">${value}</span>`;
+            actionList.appendChild(li);
+        }
+
+        function addTurn(angleDeg) {
+            const dir = angleDeg >= 0 ? 'right' : 'left';
+            addStep('step-turn', ICONS[dir],
+                `Turn ${dir}<small>${angleDeg >= 0 ? '+' : '−'}${Math.abs(angleDeg).toFixed(1)}°</small>`,
+                `${Math.abs(angleDeg).toFixed(1)}<small>°</small>`);
+        }
+
+        function updateActionList() {
+            const P = points.map(toPx);
+            const saveRouteBtn = document.getElementById('save-route-btn');
+            const exportBtn = document.getElementById('export-route-btn');
+            const totalValue = document.getElementById('total-value');
+            const totalUnit = document.getElementById('total-unit');
+            const stepCount = document.getElementById('step-count');
+            actionList.innerHTML = '';
+
+            scaleInfoEl.textContent = cssWidth ? `${getScale().toFixed(2)} mm/px` : '–';
+            zoomLabel.textContent = `${Math.round(view.z * 100)}%`;
+
+            if (P.length < 2) {
+                const msg = P.length === 1
+                    ? 'Click the next point. Drag a point to move it.'
+                    : 'Click the map to place the start point.';
+                actionList.innerHTML = `<li class="empty">${msg}</li>`;
+                saveRouteBtn.disabled = true;
+                exportBtn.disabled = true;
+                totalValue.textContent = '0';
+                totalUnit.textContent = formatDistance(0).unit;
+                stepCount.textContent = '';
+                return;
+            }
+            saveRouteBtn.disabled = false;
+            exportBtn.disabled = false;
+
+            const scale = getScale();
+            let totalMm = 0;
+
+            for (let i = 0; i < P.length - 1; i++) {
+                const p1 = P[i], p2 = P[i + 1];
+                const distanceMm = Math.hypot(p2.x - p1.x, p2.y - p1.y) * scale;
+                totalMm += distanceMm;
+
+                if (i > 0 || startHeading !== null) {
+                    const angle = turnAt(i > 0 ? P[i - 1] : null, p1, p2);
+                    if (Math.abs(angle) >= 0.05) addTurn(angle);
+                }
+
+                const d = formatDistance(distanceMm);
+                addStep('step-move', ICONS.move, 'Move', `${d.value}<small>${d.unit}</small>`);
+            }
+
+            const t = formatDistance(totalMm);
+            totalValue.textContent = calculationModeSelect.value === 'rotations' ? t.value : Math.round(totalMm).toLocaleString('en-US');
+            totalUnit.textContent = t.unit;
+            stepCount.textContent = `${actionList.children.length} steps`;
+        }
+
+        // --- CANVAS DRAWING ---
+        let dragIndex = -1;
+
+        function draw() {
+            ctx.clearRect(0, 0, cssWidth, cssHeight);
+            if (mapLoaded()) {
+                const r = getMapRect();
+                ctx.imageSmoothingQuality = 'high';
+                ctx.drawImage(mapImage, r.x, r.y, r.w, r.h);
+            }
+
+            const P = points.map(toPx);
+            updateActionList();
+            if (P.length < 1) return;
+
+            for (let i = 0; i < P.length - 1; i++) drawSegment(P[i], P[i + 1], false);
+            if (mousePos && dragIndex < 0 && !pointers.size) drawSegment(P[P.length - 1], mousePos, true);
+
+            if (startHeading !== null) drawStartArrow(P[0]);
+
+            P.forEach((p, i) => {
+                const isStart = i === 0;
+                const isLast = i === P.length - 1;
+                const active = i === dragIndex || i === hoverIndex;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, (isLast ? 9 : 6) + (active ? 3 : 0), 0, Math.PI * 2);
+                ctx.fillStyle = isStart ? '#ffffff' : (isLast ? GOLD : NAVY);
+                ctx.fill();
+                ctx.lineWidth = isLast ? 3 : 2.5;
+                ctx.strokeStyle = isStart || isLast ? NAVY : '#ffffff';
+                ctx.stroke();
+            });
+
+            for (let i = 0; i < P.length - 1; i++) drawLabel(P[i], P[i + 1], i > 0 ? P[i - 1] : null, false);
+            if (mousePos && dragIndex < 0 && !pointers.size) {
+                const n = P.length;
+                drawLabel(P[n - 1], mousePos, n > 1 ? P[n - 2] : null, true);
+            }
+        }
+
+        // Arrow showing where the robot faces at the start
+        function drawStartArrow(p) {
+            const a = startHeading * Math.PI / 180;
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(a);
+            ctx.beginPath();
+            ctx.moveTo(12, -9);
+            ctx.lineTo(34, 0);
+            ctx.lineTo(12, 9);
+            ctx.closePath();
+            ctx.fillStyle = GOLD;
+            ctx.fill();
+            ctx.lineWidth = 2.5;
+            ctx.strokeStyle = NAVY;
+            ctx.lineJoin = 'round';
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        function drawSegment(p1, p2, isPreview) {
+            ctx.save();
+            ctx.lineCap = 'round';
+            if (isPreview) {
+                ctx.setLineDash([7, 6]);
+                ctx.strokeStyle = 'rgba(0, 23, 56, 0.85)';
+                ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+            } else {
+                // White casing keeps the line readable on any mat color
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.95)';
+                ctx.lineWidth = 7;
+                ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+                ctx.strokeStyle = NAVY;
+                ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+            }
+            ctx.restore();
+        }
+
+        function drawLabel(p1, p2, prevPoint, isPreview) {
+            const distancePx = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+            if (distancePx < 4) return;
+            const d = formatDistance(distancePx * getScale());
+            const angleDeg = turnAt(prevPoint, p1, p2);
+
+            const distText = `${d.value} ${d.unit}`;
+            const angleText = `${angleDeg.toFixed(1)}°`;
+
+            ctx.save();
+            ctx.translate((p1.x + p2.x) / 2, (p1.y + p2.y) / 2);
+            let rot = Math.atan2(p2.y - p1.y, p2.x - p1.x);
+            if (rot < -Math.PI / 2 || rot > Math.PI / 2) rot += Math.PI;
+            ctx.rotate(rot);
+
+            ctx.font = `600 13px ${FONT}`;
+            const w1 = ctx.measureText(distText).width;
+            const w2 = ctx.measureText(angleText).width;
+            const padX = 9, gap = 10, h = 24;
+            const w = padX + w1 + gap + w2 + padX;
+
+            ctx.beginPath();
+            if (ctx.roundRect) ctx.roundRect(-w / 2, -h / 2, w, h, 5);
+            else ctx.rect(-w / 2, -h / 2, w, h);
+            ctx.fillStyle = isPreview ? 'rgba(0, 23, 56, 0.78)' : NAVY;
+            ctx.fill();
+
+            ctx.textBaseline = 'middle';
+            ctx.textAlign = 'left';
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText(distText, -w / 2 + padX, 1);
+            ctx.fillStyle = GOLD;
+            ctx.fillText(angleText, -w / 2 + padX + w1 + gap, 1);
+            ctx.restore();
+        }
+
+        // Clear the route (can be undone)
+        function clearRoute() {
+            change(() => { points = []; });
+        }
+
+        // Start fresh, e.g. when another map is opened
+        function resetMap() {
+            points = [];
+            mousePos = null;
+            clearHistory();
+            resetView();
+        }
+
+        // --- POINTER INPUT: tap to add, drag a point to move it, drag the map to pan,
+        //     wheel or pinch to zoom. Works with mouse, touch and pen. ---
+        let gesture = null;       // 'tap' | 'pan' | 'drag' | 'pinch'
+        let gestureStart = null;  // { x, y } of the first pointer
+        let dragBefore = null;    // state before dragging a point
+        let pinchStart = null;    // { dist, mid }
+
+        function canvasPos(e) {
+            const rect = canvas.getBoundingClientRect();
+            return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+        }
+
+        function pointAt(pos, pointerType) {
+            const radius = pointerType === 'mouse' ? 12 : 24;
+            const P = points.map(toPx);
+            let best = -1, bestD = radius;
+            P.forEach((p, i) => {
+                const d = Math.hypot(p.x - pos.x, p.y - pos.y);
+                if (d <= bestD) { best = i; bestD = d; }
+            });
+            return best;
+        }
+
+        function pinchInfo() {
+            const [a, b] = [...pointers.values()];
+            return { dist: Math.hypot(a.x - b.x, a.y - b.y), mid: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } };
+        }
+
+        function updateCursorReadout(pos) {
+            const r = getMapRect();
+            const inside = pos.x >= r.x && pos.x <= r.x + r.w && pos.y >= r.y && pos.y <= r.y + r.h;
+            const s = getScale();
+            cursorPosEl.textContent = inside
+                ? `x ${Math.round((pos.x - r.x) * s)}  y ${Math.round((pos.y - r.y) * s)} mm`
+                : 'outside the map';
+        }
+
+        canvas.addEventListener('pointerdown', (e) => {
+            if (e.button !== undefined && e.button > 0) return;
+            const pos = canvasPos(e);
+            try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+            pointers.set(e.pointerId, pos);
+
+            if (pointers.size === 2) {
+                // Second finger: cancel a drag and start pinch-zoom
+                if (gesture === 'drag' && dragBefore) { restore(dragBefore); dragBefore = null; }
+                dragIndex = -1;
+                gesture = 'pinch';
+                pinchStart = pinchInfo();
+                return;
+            }
+            if (pointers.size > 2) return;
+
+            gestureStart = pos;
+            const hit = pointAt(pos, e.pointerType);
+            if (hit >= 0) {
+                gesture = 'drag';
+                dragIndex = hit;
+                dragBefore = snapshot();
+            } else {
+                gesture = 'tap';
+            }
+            draw();
+        });
+
+        canvas.addEventListener('pointermove', (e) => {
+            const pos = canvasPos(e);
+
+            if (e.pointerType === 'mouse') {
+                mousePos = pos;
+                lineX.style.display = 'block';
+                lineY.style.display = 'block';
+                lineX.style.top = pos.y + 'px';
+                lineY.style.left = pos.x + 'px';
+                updateCursorReadout(pos);
+            }
+
+            if (!pointers.has(e.pointerId)) {
+                // Just hovering
+                const h = pointAt(pos, e.pointerType);
+                canvas.style.cursor = h >= 0 ? 'grab' : (view.z > 1 ? 'crosshair' : 'crosshair');
+                if (h !== hoverIndex || points.length) { hoverIndex = h; draw(); }
+                return;
+            }
+
+            const prev = pointers.get(e.pointerId);
+            pointers.set(e.pointerId, pos);
+
+            if (gesture === 'pinch' && pointers.size === 2) {
+                const now = pinchInfo();
+                panBy(now.mid.x - pinchStart.mid.x, now.mid.y - pinchStart.mid.y);
+                zoomAt(now.dist / pinchStart.dist, now.mid.x, now.mid.y);
+                pinchStart = now;
+                return;
+            }
+
+            if (gesture === 'tap' && Math.hypot(pos.x - gestureStart.x, pos.y - gestureStart.y) > 6) {
+                gesture = 'pan';
+            }
+            if (gesture === 'pan') {
+                canvas.style.cursor = 'grabbing';
+                panBy(pos.x - prev.x, pos.y - prev.y);
+            } else if (gesture === 'drag') {
+                canvas.style.cursor = 'grabbing';
+                points[dragIndex] = toMap(pos);
+                updateCursorReadout(pos);
+                draw();
+            }
+        });
+
+        function endPointer(e) {
+            if (!pointers.has(e.pointerId)) return;
+            const pos = canvasPos(e);
+            pointers.delete(e.pointerId);
+
+            if (gesture === 'tap' && e.type === 'pointerup') {
+                change(() => points.push(toMap(pos)));
+            } else if (gesture === 'drag') {
+                if (e.type === 'pointerup' && dragBefore) commit(dragBefore);
+                else if (dragBefore) restore(dragBefore);
+            }
+
+            if (pointers.size === 0) {
+                gesture = null;
+                dragIndex = -1;
+                dragBefore = null;
+                canvas.style.cursor = 'crosshair';
+            } else if (gesture === 'pinch') {
+                // One finger left after a pinch: let it pan, never add a point
+                gesture = 'pan';
+            }
+            draw();
+        }
+        canvas.addEventListener('pointerup', endPointer);
+        canvas.addEventListener('pointercancel', endPointer);
+
+        canvas.addEventListener('pointerleave', (e) => {
+            if (e.pointerType !== 'mouse') return;
+            lineX.style.display = 'none';
+            lineY.style.display = 'none';
+            mousePos = null;
+            hoverIndex = -1;
+            cursorPosEl.textContent = '–';
+            draw();
+        });
+
+        canvas.addEventListener('wheel', (e) => {
+            e.preventDefault();
+            const pos = canvasPos(e);
+            zoomAt(Math.exp(-e.deltaY * 0.0015), pos.x, pos.y);
+        }, { passive: false });
+
+        // Map toolbar
+        undoBtn.addEventListener('click', undo);
+        redoBtn.addEventListener('click', redo);
+        document.getElementById('zoom-in-btn').addEventListener('click', () => zoomAt(1.4, cssWidth / 2, cssHeight / 2));
+        document.getElementById('zoom-out-btn').addEventListener('click', () => zoomAt(1 / 1.4, cssWidth / 2, cssHeight / 2));
+        document.getElementById('zoom-fit-btn').addEventListener('click', resetView);
+
+        // Keyboard: Ctrl/Cmd+Z undo, Ctrl/Cmd+Shift+Z or Ctrl+Y redo, +/- zoom, 0 fit
+        document.addEventListener('keydown', (e) => {
+            const t = e.target;
+            if (t && (t.tagName === 'INPUT' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA')) return;
+            const mod = e.ctrlKey || e.metaKey;
+            const k = e.key.toLowerCase();
+            if (mod && k === 'z' && !e.shiftKey) { e.preventDefault(); undo(); }
+            else if ((mod && k === 'z' && e.shiftKey) || (mod && k === 'y')) { e.preventDefault(); redo(); }
+            else if (!mod && (k === '+' || k === '=')) zoomAt(1.4, cssWidth / 2, cssHeight / 2);
+            else if (!mod && k === '-') zoomAt(1 / 1.4, cssWidth / 2, cssHeight / 2);
+            else if (!mod && k === '0') resetView();
+        });
+
+        // --- START HEADING ---
+        const headingButtons = document.querySelectorAll('#heading-picker button');
+        function syncHeadingButtons() {
+            headingButtons.forEach(b => {
+                const v = b.dataset.heading === 'none' ? null : Number(b.dataset.heading);
+                b.setAttribute('aria-pressed', String(v === startHeading));
+            });
+        }
+        headingButtons.forEach(b => b.addEventListener('click', () => {
+            const v = b.dataset.heading === 'none' ? null : Number(b.dataset.heading);
+            change(() => { startHeading = v; });
+            syncHeadingButtons();
+        }));
+
+        // --- MAPS: LOADING, OFFICIAL WRO MATS AND "MY MATS" LIBRARY ---
+        const mapUploadInput = document.getElementById('map-upload');
+        const fileNameSpan = document.getElementById('file-name');
+
+        const PDFJS_LIB = 'vendor/pdf.min.js';
+        const PDFJS_WORKER = 'vendor/pdf.worker.min.js';
+        // Largest side of the stored map. Phones (iOS especially) refuse very large
+        // canvases, and official WRO mats are full-size PDFs.
+        const MAX_MAP_PX = 4096;
+        const WRO_MAT_WIDTH_MM = 2362;
+
+        // Links point to the official files on the WRO Association website.
+        // The tool never hosts copies of them.
+        const WRO_UPLOADS = 'https://wro-association.org/wp-content/uploads/';
+        const OFFICIAL_MATS = {
+            '2026': {
+                page: 'https://wro-association.org/competition/2026-season/',
+                files: {
+                    Elementary: 'WRO-2026-GameMat-Elementary-Printing-File.pdf',
+                    Junior: 'WRO-2026-GameMat-Junior-Printing-File.pdf',
+                    Senior: 'WRO-2026-GameMat-Senior-Printing-File.pdf'
+                }
+            },
+            '2025': {
+                page: 'https://wro-association.org/competition/2025-season/',
+                files: {
+                    Elementary: 'WRO-2025-GameMat-Elementary2025-Printing-File.pdf',
+                    Junior: 'WRO-2025-GameMat-Junior2025-Printing-File.pdf',
+                    Senior: 'WRO-2025-GameMat-Senior2025-Printing-File.pdf'
+                }
+            },
+            '2024': {
+                // WRO only publishes 2024 as one package with every document
+                package: WRO_UPLOADS + '2024-Tuerkiye.zip',
+                page: 'https://wro-association.org/competition/previous-challenges/'
+            }
+        };
+
+        let currentMat = null;     // { id, name } of the map on screen
+        let pendingMatName = null; // name for the next uploaded file (after an official download)
+
+        function loadScript(src) {
+            return new Promise((resolve, reject) => {
+                const s = document.createElement('script');
+                s.src = src;
+                s.onload = resolve;
+                s.onerror = () => reject(new Error('Could not load ' + src));
+                document.head.appendChild(s);
+            });
+        }
+
+        // Runs PDF.js on the main thread. Used when the browser blocks the separate worker.
+        let mainThreadWorker = null;
+        function useMainThreadPdf() {
+            if (!mainThreadWorker) mainThreadWorker = loadScript(PDFJS_WORKER);
+            return mainThreadWorker;
+        }
+
+        function newCanvas(w, h) {
+            const c = document.createElement('canvas');
+            c.width = Math.max(1, Math.floor(w));
+            c.height = Math.max(1, Math.floor(h));
+            const cx = c.getContext('2d');
+            cx.fillStyle = '#ffffff';
+            cx.fillRect(0, 0, c.width, c.height);
+            return c;
+        }
+
+        async function pdfToCanvas(bytes) {
+            if (!window.pdfjsLib) await loadScript(PDFJS_LIB);
+            pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER;
+
+            let pdf;
+            try {
+                pdf = await pdfjsLib.getDocument({ data: bytes.slice() }).promise;
+            } catch (err) {
+                console.warn('PDF worker failed, retrying on the main thread:', err);
+                await useMainThreadPdf();
+                pdf = await pdfjsLib.getDocument({ data: bytes.slice() }).promise;
+            }
+
+            const page = await pdf.getPage(1);
+            const base = page.getViewport({ scale: 1 });
+            const scale = Math.min(2, MAX_MAP_PX / Math.max(base.width, base.height));
+            const viewport = page.getViewport({ scale });
+            const c = newCanvas(viewport.width, viewport.height);
+            await page.render({ canvasContext: c.getContext('2d'), viewport }).promise;
+            return c;
+        }
+
+        function imageToCanvas(blob) {
+            return new Promise((resolve, reject) => {
+                const url = URL.createObjectURL(blob);
+                const img = new Image();
+                img.onload = () => {
+                    const fit = Math.min(1, MAX_MAP_PX / Math.max(img.naturalWidth, img.naturalHeight));
+                    const c = newCanvas(img.naturalWidth * fit, img.naturalHeight * fit);
+                    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+                    URL.revokeObjectURL(url);
+                    resolve(c);
+                };
+                img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Unreadable image')); };
+                img.src = url;
+            });
+        }
+
+        function canvasToBlob(c) {
+            return new Promise((resolve, reject) => c.toBlob(b => b ? resolve(b) : reject(new Error('Could not encode map')), 'image/jpeg', 0.9));
+        }
+
+        // ----- "My mats": maps saved on this device (IndexedDB), available offline -----
+        const DB_NAME = 'astrogenius-wrotool';
+        let dbPromise = null;
+        function openDb() {
+            if (!dbPromise) {
+                dbPromise = new Promise((resolve, reject) => {
+                    if (!window.indexedDB) return reject(new Error('No IndexedDB'));
+                    const req = indexedDB.open(DB_NAME, 1);
+                    req.onupgradeneeded = () => req.result.createObjectStore('mats', { keyPath: 'id' });
+                    req.onsuccess = () => resolve(req.result);
+                    req.onerror = () => reject(req.error);
+                });
+            }
+            return dbPromise;
+        }
+        async function dbCall(mode, fn) {
+            const db = await openDb();
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction('mats', mode);
+                const req = fn(tx.objectStore('mats'));
+                tx.oncomplete = () => resolve(req && req.result);
+                tx.onerror = () => reject(tx.error);
+            });
+        }
+        const listMats = () => dbCall('readonly', s => s.getAll()).catch(() => []);
+        const getMat = (id) => dbCall('readonly', s => s.get(id)).catch(() => null);
+        const putMat = (mat) => dbCall('readwrite', s => s.put(mat));
+        const removeMat = (id) => dbCall('readwrite', s => s.delete(id));
+
+        function matIdFor(name) {
+            return name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'map';
+        }
+
+        function rememberLastMat(id) {
+            try { localStorage.setItem('astrogenius_last_mat', id); } catch (e) {}
+        }
+
+        let mapObjectUrl = null;
+        function showMap(src) {
+            return new Promise((resolve) => {
+                mapImage.onload = () => {
+                    mapImage.classList.add('loaded');
+                    emptyState.classList.add('hidden');
+                    resizeCanvas();
+                    resolve();
+                };
+                mapImage.onerror = () => resolve();
+                mapImage.src = src;
+            });
+        }
+
+        async function showMatRecord(mat) {
+            if (mapObjectUrl) URL.revokeObjectURL(mapObjectUrl);
+            mapObjectUrl = URL.createObjectURL(mat.blob);
+            currentMat = { id: mat.id, name: mat.name };
+            if (mat.widthMm) mapWidthInput.value = mat.widthMm;
+            fileNameSpan.textContent = mat.name;
+            rememberLastMat(mat.id);
+            view.z = 1; view.cu = null; view.cv = null;
+            await showMap(mapObjectUrl);
+            displayMyMats();
+        }
+
+        // Turn a canvas into a saved mat and put it on screen
+        async function addAndShowMat(canvasEl, name, widthMm) {
+            const blob = await canvasToBlob(canvasEl);
+            const mat = { id: matIdFor(name), name, blob, widthMm: widthMm || null, addedAt: Date.now() };
+            try { await putMat(mat); } catch (e) { console.warn('Map not saved on this device:', e); }
+            await showMatRecord(mat);
+        }
+
+        async function openMat(id, keepRoute) {
+            const mat = await getMat(id);
+            if (!mat) return false;
+            if (!keepRoute) resetMap();
+            await showMatRecord(mat);
+            return true;
+        }
+
+        // ----- Uploading a file -----
+        mapUploadInput.addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            e.target.value = '';
+            if (!file) return;
+
+            const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+            const isImage = file.type.startsWith('image/') || /\.(png|jpe?g|gif|webp|bmp)$/i.test(file.name);
+            if (!isPdf && !isImage) {
+                fileNameSpan.textContent = 'Use a PNG, JPG or PDF map.';
+                return;
+            }
+
+            const name = pendingMatName || file.name.replace(/\.[^.]+$/, '');
+            const widthMm = pendingMatName ? WRO_MAT_WIDTH_MM : null;
+            pendingMatName = null;
+            setOfficialNote('');
+            resetMap();
+            fileNameSpan.textContent = `Loading ${file.name}...`;
+            try {
+                const c = isPdf ? await pdfToCanvas(new Uint8Array(await file.arrayBuffer())) : await imageToCanvas(file);
+                await addAndShowMat(c, name, widthMm);
+            } catch (err) {
+                console.error('Error loading map:', err);
+                fileNameSpan.textContent = isPdf ? 'Could not read this PDF. Try exporting the map as PNG.' : 'Could not read this image.';
+            }
+        });
+
+        // ----- Official WRO mats -----
+        const seasonSelect = document.getElementById('season-select');
+        const categoryButtons = document.querySelectorAll('#category-picker button');
+        const loadOfficialBtn = document.getElementById('load-official-btn');
+        const officialNote = document.getElementById('official-note');
+        let selectedCategory = 'Elementary';
+
+        function setOfficialNote(html) {
+            officialNote.innerHTML = html;
+            officialNote.hidden = !html;
+        }
+
+        function officialName() {
+            return `${selectedCategory} ${seasonSelect.value}`;
+        }
+
+        function syncOfficialPicker() {
+            categoryButtons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cat === selectedCategory)));
+            loadOfficialBtn.textContent = `Open ${officialName()}`;
+            setOfficialNote('');
+        }
+
+        categoryButtons.forEach(btn => btn.addEventListener('click', () => {
+            selectedCategory = btn.dataset.cat;
+            syncOfficialPicker();
+        }));
+        seasonSelect.addEventListener('change', syncOfficialPicker);
+
+        loadOfficialBtn.addEventListener('click', async () => {
+            const season = OFFICIAL_MATS[seasonSelect.value];
+            const name = officialName();
+            setOfficialNote('');
+
+            // Already saved on this device: open it, works offline
+            if (await openMat(matIdFor(name))) {
+                mapWidthInput.value = WRO_MAT_WIDTH_MM;
+                draw();
+                return;
+            }
+
+            if (!season.files) {
+                pendingMatName = name;
+                setOfficialNote(`WRO publishes ${seasonSelect.value} as one package. <a href="${season.package}" target="_blank" rel="noopener">Download it from WRO</a>, unzip it, then choose the ${selectedCategory} mat PDF with <label for="map-upload" class="inline-link">Load map</label>. It will be saved here as “${name}”.`);
+                return;
+            }
+
+            const url = WRO_UPLOADS + season.files[selectedCategory];
+            loadOfficialBtn.disabled = true;
+            fileNameSpan.textContent = `Downloading ${name} from WRO...`;
+            try {
+                const res = await fetch(url, { mode: 'cors' });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                resetMap();
+                const c = await pdfToCanvas(new Uint8Array(await res.arrayBuffer()));
+                await addAndShowMat(c, name, WRO_MAT_WIDTH_MM);
+            } catch (err) {
+                // Most browsers block reading files from another website directly
+                console.warn('Direct download blocked:', err);
+                pendingMatName = name;
+                fileNameSpan.textContent = currentMat ? currentMat.name : 'No file selected';
+                setOfficialNote(`<a href="${url}" target="_blank" rel="noopener">Download the official PDF from WRO</a>, then choose it with <label for="map-upload" class="inline-link">Load map</label>. It will be saved here as “${name}” and open offline next time.`);
+            } finally {
+                loadOfficialBtn.disabled = false;
+            }
+        });
+
+        // ----- "My mats" list -----
+        const myMatsList = document.getElementById('my-mats');
+        async function displayMyMats() {
+            const mats = (await listMats()).sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true }));
+            myMatsList.innerHTML = '';
+            if (mats.length === 0) {
+                myMatsList.innerHTML = '<li class="empty">Maps you load are saved here and work offline.</li>';
+                return;
+            }
+            mats.forEach(mat => {
+                const li = document.createElement('li');
+                if (currentMat && currentMat.id === mat.id) li.className = 'current';
+
+                const open = document.createElement('button');
+                open.type = 'button';
+                open.className = 'mat-open';
+                open.textContent = mat.name;
+                open.title = `Open ${mat.name}`;
+                open.onclick = () => openMat(mat.id);
+
+                const del = document.createElement('button');
+                del.type = 'button';
+                del.className = 'mat-delete';
+                del.setAttribute('aria-label', `Remove ${mat.name} from this device`);
+                del.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+                del.onclick = async () => { await removeMat(mat.id); displayMyMats(); };
+
+                li.append(open, del);
+                myMatsList.appendChild(li);
+            });
+        }
+
+        // --- CALCULATION MODE (segmented control) ---
+        const modeButtons = document.querySelectorAll('.segmented button[data-mode]');
+        function syncModeButtons() {
+            modeButtons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === calculationModeSelect.value)));
+        }
+        modeButtons.forEach(btn => btn.addEventListener('click', () => {
+            calculationModeSelect.value = btn.dataset.mode;
+            syncModeButtons();
+            draw();
+        }));
+
+        // --- ROUTE MANAGEMENT (SAVE / LOAD / DELETE / EXPORT / IMPORT) ---
+        const saveRouteBtn = document.getElementById('save-route-btn');
+        const deleteAllRoutesBtn = document.getElementById('delete-all-routes-btn');
+        const exportRouteBtn = document.getElementById('export-route-btn');
+        const importInput = document.getElementById('import-routes');
+        const routesNote = document.getElementById('routes-note');
+        const savedRoutesList = document.getElementById('saved-routes-list');
+
+        function getSavedRoutes() {
+            try { return JSON.parse(localStorage.getItem('astrogenius_saved_routes')) || []; }
+            catch (e) { return []; }
+        }
+
+        function saveRoutes(routes) {
+            try { localStorage.setItem('astrogenius_saved_routes', JSON.stringify(routes)); }
+            catch (e) { console.error('Could not save routes:', e); }
+        }
+
+        function showRoutesNote(text) {
+            routesNote.textContent = text;
+            routesNote.hidden = !text;
+        }
+
+        function routeLabel(route) {
+            return route.mapName ? `${route.mapName}: ${route.name.replace(/^Route /, '')}` : route.name;
+        }
+
+        function displaySavedRoutes() {
+            const routes = getSavedRoutes();
+            savedRoutesList.innerHTML = '';
+
+            if (routes.length === 0) {
+                savedRoutesList.innerHTML = '<li class="empty">No saved routes.</li>';
+                deleteAllRoutesBtn.disabled = true;
+                return;
+            }
+            deleteAllRoutesBtn.disabled = false;
+
+            routes.forEach((route, index) => {
+                const li = document.createElement('li');
+                const span = document.createElement('span');
+                span.textContent = routeLabel(route);
+                span.title = span.textContent;
+                li.appendChild(span);
+
+                const loadBtn = document.createElement('button');
+                loadBtn.textContent = 'Load';
+                loadBtn.className = 'load-route-btn';
+                loadBtn.type = 'button';
+                loadBtn.onclick = () => loadRoute(index);
+                li.appendChild(loadBtn);
+
+                const delBtn = document.createElement('button');
+                delBtn.className = 'mat-delete';
+                delBtn.type = 'button';
+                delBtn.setAttribute('aria-label', `Delete ${span.textContent}`);
+                delBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+                delBtn.onclick = () => {
+                    const all = getSavedRoutes();
+                    all.splice(index, 1);
+                    saveRoutes(all);
+                    displaySavedRoutes();
+                };
+                li.appendChild(delBtn);
+
+                savedRoutesList.appendChild(li);
+            });
+        }
+
+        function currentRouteObject() {
+            return {
+                name: `Route ${new Date().toLocaleString('en-US')}`,
+                version: 2,
+                mapId: currentMat ? currentMat.id : null,
+                mapName: currentMat ? currentMat.name : null,
+                points: points.map(p => ({ u: +p.u.toFixed(6), v: +p.v.toFixed(6) })),
+                startHeading,
+                mapWidth: mapWidthInput.value,
+                wheelDiameter: wheelDiameterInput.value,
+                calculationMode: calculationModeSelect.value
+            };
+        }
+
+        function saveCurrentRoute() {
+            if (points.length < 2) return;
+            const routes = getSavedRoutes();
+            routes.push(currentRouteObject());
+            saveRoutes(routes);
+            displaySavedRoutes();
+        }
+
+        async function applyRoute(route) {
+            // Switch to the mat the route was drawn on, if it is saved on this device
+            let missingMat = null;
+            if (route.mapId && (!currentMat || currentMat.id !== route.mapId)) {
+                if (!(await openMat(route.mapId, true))) missingMat = route.mapName || route.mapId;
+            }
+            // Routes saved before version 2 hold screen pixels: convert them as well as we can
+            points = route.version === 2 ? route.points : route.points.map(toMap);
+            startHeading = typeof route.startHeading === 'number' ? route.startHeading : null;
+            if (route.mapWidth) mapWidthInput.value = route.mapWidth;
+            if (route.wheelDiameter) wheelDiameterInput.value = route.wheelDiameter;
+            if (route.calculationMode) calculationModeSelect.value = route.calculationMode;
+            clearHistory();
+            syncModeButtons();
+            syncHeadingButtons();
+            showRoutesNote(missingMat ? `This route was drawn on “${missingMat}”. Open that mat to see it in the right place.` : '');
+            draw();
+        }
+
+        function loadRoute(index) {
+            const route = getSavedRoutes()[index];
+            if (route) applyRoute(route);
+        }
+
+        function deleteAllSavedRoutes() {
+            let ok = true;
+            try { ok = confirm('Delete all saved routes? This cannot be undone.'); } catch (e) {}
+            if (!ok) return;
+            try { localStorage.removeItem('astrogenius_saved_routes'); } catch (e) {}
+            displaySavedRoutes();
+        }
+
+        // Export the route on screen as a .json file
+        function exportCurrentRoute() {
+            if (points.length < 2) return;
+            const route = currentRouteObject();
+            const data = { app: 'astrogenius-wro-tool', format: 1, routes: [route] };
+            const stamp = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '');
+            const base = (route.mapName || 'route').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '');
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `${base}-${stamp}.json`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+        }
+
+        function validRoute(r) {
+            return r && Array.isArray(r.points) && r.points.length >= 2 && r.points.every(p =>
+                p && ((Number.isFinite(p.u) && Number.isFinite(p.v)) || (Number.isFinite(p.x) && Number.isFinite(p.y))));
+        }
+
+        // Import routes from .json files exported by this tool
+        importInput.addEventListener('change', async (e) => {
+            const files = [...e.target.files];
+            e.target.value = '';
+            let imported = [];
+            for (const f of files) {
+                try {
+                    const data = JSON.parse(await f.text());
+                    const list = Array.isArray(data) ? data : (Array.isArray(data.routes) ? data.routes : [data]);
+                    imported = imported.concat(list.filter(validRoute).map(r => ({
+                        ...r,
+                        name: typeof r.name === 'string' ? r.name.slice(0, 80) : `Route ${new Date().toLocaleString('en-US')}`,
+                        mapName: typeof r.mapName === 'string' ? r.mapName.slice(0, 80) : null
+                    })));
+                } catch (err) {
+                    console.warn('Not a route file:', f.name, err);
+                }
+            }
+            if (!imported.length) {
+                showRoutesNote('No routes found. Choose a .json file exported from the WRO Tool.');
+                return;
+            }
+            saveRoutes(getSavedRoutes().concat(imported));
+            displaySavedRoutes();
+            await applyRoute(imported[0]);
+            if (routesNote.hidden) showRoutesNote(`Imported ${imported.length} route${imported.length > 1 ? 's' : ''}.`);
+        });
+
+        saveRouteBtn.addEventListener('click', saveCurrentRoute);
+        deleteAllRoutesBtn.addEventListener('click', deleteAllSavedRoutes);
+        exportRouteBtn.addEventListener('click', exportCurrentRoute);
+
+        // --- INITIAL SETUP AND LISTENERS ---
+        wheelDiameterInput.addEventListener('input', draw);
+        mapWidthInput.addEventListener('input', draw);
+        window.addEventListener('resize', resizeCanvas);
+        if (window.ResizeObserver) new ResizeObserver(() => resizeCanvas()).observe(mapContainer);
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
+
+        // --- OFFLINE SUPPORT ---
+        // Works on https:// and localhost. Opening the file directly (file://) skips this,
+        // but the app still runs offline from the downloaded folder.
+        if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js')
+                    .then(() => navigator.serviceWorker.ready)
+                    .then(() => {
+                        document.getElementById('offline-status').textContent = '. Ready to use offline.';
+                    })
+                    .catch(err => console.warn('Offline mode unavailable:', err));
+            });
+        }
+
+        // Initial calls
+        resizeCanvas();
+        displaySavedRoutes();
+        syncOfficialPicker();
+        syncHeadingButtons();
+        updateHistoryButtons();
+        (async () => {
+            let lastId = null;
+            try { lastId = localStorage.getItem('astrogenius_last_mat'); } catch (e) {}
+            if (!(lastId && await openMat(lastId))) displayMyMats();
+        })();
+    </script>
+</body>
+
+</html>
