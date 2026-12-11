@@ -1232,7 +1232,9 @@
         // --- ROUTE PLAN ---
         // Notes belong to route points: "what the robot does when it gets here"
         // (open a claw, wait, lift an arm...). The note at the start point comes first.
-        let editingNote = -1;      // point index whose note is being written
+        // Each point has two note slots: "note" (when the robot arrives there)
+        // and "turnNote" (right after it turns there).
+        let editingNote = null;    // { i, key } of the note being written
         let lastListHtml = '';     // skip rebuilding the list when nothing changed
 
         const NOTE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>';
@@ -1241,18 +1243,19 @@
             return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         }
 
-        function noteButton(pointIndex, hasNote) {
-            const label = hasNote ? 'Edit note' : 'Add a note for this point';
-            return `<button type="button" class="note-btn${hasNote ? ' has-note' : ''}" data-point="${pointIndex}" title="${label}" aria-label="${label}">${NOTE_ICON}</button>`;
+        function noteButton(i, key) {
+            const hasNote = !!(points[i] && points[i][key]);
+            const label = hasNote ? 'Edit note' : 'Add a note after this step';
+            return `<button type="button" class="note-btn${hasNote ? ' has-note' : ''}" data-point="${i}" data-key="${key}" title="${label}" aria-label="${label}">${NOTE_ICON}</button>`;
         }
 
-        function noteRow(pointIndex) {
-            const note = points[pointIndex] && points[pointIndex].note;
-            if (editingNote === pointIndex) {
-                return `<li class="step-note editing"><input type="text" class="note-input" data-point="${pointIndex}" maxlength="200" value="${escapeHtml(note || '')}" placeholder="e.g. Close the claw" aria-label="Note for this point"></li>`;
+        function noteRow(i, key) {
+            const note = points[i] && points[i][key];
+            if (editingNote && editingNote.i === i && editingNote.key === key) {
+                return `<li class="step-note editing"><input type="text" class="note-input" data-point="${i}" data-key="${key}" maxlength="200" value="${escapeHtml(note || '')}" placeholder="e.g. Close the claw" aria-label="Note after this step"></li>`;
             }
             if (!note) return '';
-            return `<li class="step-note" data-point="${pointIndex}" title="Click to edit">${NOTE_ICON}<span>${escapeHtml(note)}</span></li>`;
+            return `<li class="step-note" data-point="${i}" data-key="${key}" title="Click to edit">${NOTE_ICON}<span>${escapeHtml(note)}</span></li>`;
         }
 
         function updateActionList() {
@@ -1289,27 +1292,31 @@
             } else {
                 const scale = getScale();
                 html += `<li class="step-start"><span class="step-no"></span><span class="start-dot" aria-hidden="true"></span>` +
-                    `<span class="step-label">Start</span><span class="step-value"></span>${noteButton(0, !!points[0].note)}</li>` + noteRow(0);
+                    `<span class="step-label">Start</span><span class="step-value"></span>${noteButton(0, 'note')}</li>` + noteRow(0, 'note');
 
                 for (let i = 0; i < P.length - 1; i++) {
                     const p1 = P[i], p2 = P[i + 1];
                     const distanceMm = Math.hypot(p2.x - p1.x, p2.y - p1.y) * scale;
                     totalMm += distanceMm;
 
+                    let turned = false;
                     if (i > 0 || startHeading !== null) {
                         const angle = turnAt(i > 0 ? P[i - 1] : null, p1, p2);
                         if (Math.abs(angle) >= 0.05) {
                             const dir = angle >= 0 ? 'right' : 'left';
                             html += row('step-turn', ICONS[dir],
                                 `Turn ${dir}<small>${angle >= 0 ? '+' : '−'}${Math.abs(angle).toFixed(1)}°</small>`,
-                                `${Math.abs(angle).toFixed(1)}<small>°</small>`);
+                                `${Math.abs(angle).toFixed(1)}<small>°</small>`, noteButton(i, 'turnNote'));
+                            turned = true;
                         }
                     }
+                    // A note left on a turn that no longer exists stays visible here
+                    if (turned || points[i].turnNote) html += noteRow(i, 'turnNote');
 
                     const d = formatDistance(distanceMm);
                     html += row('step-move', ICONS.move, 'Move', `${d.value}<small>${d.unit}</small>`,
-                        noteButton(i + 1, !!points[i + 1].note));
-                    html += noteRow(i + 1);
+                        noteButton(i + 1, 'note'));
+                    html += noteRow(i + 1, 'note');
                 }
             }
 
@@ -1338,12 +1345,13 @@
         // Writing notes
         function commitNote(input, keep) {
             const i = Number(input.dataset.point);
+            const key = input.dataset.key === 'turnNote' ? 'turnNote' : 'note';
             const text = input.value.trim();
-            editingNote = -1;
-            if (keep && points[i] && (points[i].note || '') !== text) {
+            editingNote = null;
+            if (keep && points[i] && (points[i][key] || '') !== text) {
                 change(() => {
                     points[i] = { ...points[i] };
-                    if (text) points[i].note = text; else delete points[i].note;
+                    if (text) points[i][key] = text; else delete points[i][key];
                 });
             } else {
                 draw();
@@ -1353,7 +1361,7 @@
         actionList.addEventListener('click', (e) => {
             const btn = e.target.closest('.note-btn, li.step-note:not(.editing)');
             if (!btn) return;
-            editingNote = Number(btn.dataset.point);
+            editingNote = { i: Number(btn.dataset.point), key: btn.dataset.key === 'turnNote' ? 'turnNote' : 'note' };
             draw();
         });
         actionList.addEventListener('keydown', (e) => {
@@ -1400,7 +1408,10 @@
             });
 
             for (let i = 0; i < P.length - 1; i++) drawLabel(P[i], P[i + 1], i > 0 ? P[i - 1] : null, false);
-            P.forEach((p, i) => { if (points[i].note) drawNoteBadge(p, points[i].note); });
+            P.forEach((p, i) => {
+                const n = [points[i].note, points[i].turnNote].filter(Boolean).join(' / ');
+                if (n) drawNoteBadge(p, n);
+            });
             if (mousePos && dragIndex < 0 && !pointers.size) {
                 const n = P.length;
                 drawLabel(P[n - 1], mousePos, n > 1 ? P[n - 2] : null, true);
@@ -2112,7 +2123,12 @@
                 version: 2,
                 mapId: currentMat ? currentMat.id : null,
                 mapName: currentMat ? currentMat.name : null,
-                points: points.map(p => p.note ? { u: +p.u.toFixed(6), v: +p.v.toFixed(6), note: p.note } : { u: +p.u.toFixed(6), v: +p.v.toFixed(6) }),
+                points: points.map(p => {
+                    const q = { u: +p.u.toFixed(6), v: +p.v.toFixed(6) };
+                    if (p.note) q.note = p.note;
+                    if (p.turnNote) q.turnNote = p.turnNote;
+                    return q;
+                }),
                 startHeading,
                 mapWidth: mapWidthInput.value,
                 wheelDiameter: wheelDiameterInput.value,
@@ -2137,11 +2153,13 @@
             // Routes saved before version 2 hold screen pixels: convert them as well as we can
             points = (route.version === 2 ? route.points : route.points.map(toMap)).map((p, i) => {
                 const q = { u: p.u, v: p.v };
-                const n = route.points[i] && route.points[i].note;
-                if (typeof n === 'string' && n.trim()) q.note = n.trim().slice(0, 200);
+                for (const key of ['note', 'turnNote']) {
+                    const n = route.points[i] && route.points[i][key];
+                    if (typeof n === 'string' && n.trim()) q[key] = n.trim().slice(0, 200);
+                }
                 return q;
             });
-            editingNote = -1;
+            editingNote = null;
             startHeading = typeof route.startHeading === 'number' ? route.startHeading : null;
             if (route.mapWidth) mapWidthInput.value = route.mapWidth;
             if (route.wheelDiameter) wheelDiameterInput.value = route.wheelDiameter;
@@ -2302,6 +2320,7 @@
                     const angle = turnAt(i > 0 ? P[i - 1] : null, p1, p2);
                     if (Math.abs(angle) >= 0.05) out.push({ kind: 'turn', value: Math.round(angle * 10) / 10 });
                 }
+                if (points[i].turnNote) out.push({ kind: 'note', value: points[i].turnNote });
                 const mm = Math.hypot(p2.x - p1.x, p2.y - p1.y) * scale;
                 out.push({ kind: 'straight', value: Math.round(mm * 10) / 10 });
                 if (points[i + 1].note) out.push({ kind: 'note', value: points[i + 1].note });
