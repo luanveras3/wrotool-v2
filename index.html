@@ -860,7 +860,9 @@
         .wn-ask p { margin: 0 0 12px; font-size: 14px; line-height: 1.5; }
         .wn-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
         .wn-actions .btn { text-decoration: none; }
-        .wn-preview { display: block; width: 160px; margin: 12px auto 0; border-radius: 8px; box-shadow: 0 10px 30px -10px rgba(0, 0, 0, .6); }
+        .wn-ask:has(.wn-preview) { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 16px; align-items: center; }
+        .wn-preview { display: block; width: 120px; aspect-ratio: 4 / 5; margin: 0; border-radius: 8px; background: var(--space); box-shadow: 0 10px 30px -10px rgba(0, 0, 0, .6); cursor: pointer; transition: transform .15s; }
+        .wn-preview:hover { transform: translateY(-2px); }
         .wn-status { margin: 10px 0 0 !important; color: var(--star); font-size: 13px !important; }
         .wn-start {
             display: block; width: 100%; margin-top: 14px; height: 40px;
@@ -873,6 +875,8 @@
             .wn-inner { padding: 22px 18px 18px; }
             #whats-new h2 { font-size: 26px; }
             .wn-list, .wn-actions { grid-template-columns: 1fr; }
+            .wn-ask:has(.wn-preview) { grid-template-columns: 1fr; }
+            .wn-preview { width: 150px; margin: 0 auto; }
         }
 
         /* Instagram card */
@@ -1225,13 +1229,15 @@
                     <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8.8a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1"/></svg><div><b>Works offline</b><span>Install it as an app and use it at the competition table.</span></div></li>
             </ul>
             <div class="wn-ask">
-                <p><b>Using the WRO Tool with your team?</b> Help other teams find it: post a ready-made image on Instagram and tag <b>@astrogenius.team</b>.</p>
-                <div class="wn-actions">
-                    <button type="button" class="btn btn-primary" id="wn-share-btn">Share the tool</button>
-                    <a class="btn" href="https://www.instagram.com/astrogenius.team/" target="_blank" rel="noopener">Follow on Instagram</a>
+                <img id="wn-preview" class="wn-preview" src="promo/wro-tool-v2-instagram.jpg" alt="Image to post on Instagram" title="Tap to share this image" loading="lazy">
+                <div class="wn-ask-body">
+                    <p><b>Using the WRO Tool with your team?</b> Help other teams find it: post this image on Instagram and tag <b>@astrogenius.team</b>.</p>
+                    <div class="wn-actions">
+                        <button type="button" class="btn btn-primary" id="wn-share-btn">Share the tool</button>
+                        <a class="btn" href="https://www.instagram.com/astrogenius.team/" target="_blank" rel="noopener">Follow on Instagram</a>
+                    </div>
+                    <p class="wn-status" id="wn-status" hidden></p>
                 </div>
-                <img id="wn-preview" class="wn-preview" alt="Image to post on Instagram" hidden>
-                <p class="wn-status" id="wn-status" hidden></p>
             </div>
             <button class="wn-start" value="close" autofocus>Start planning</button>
         </form>
@@ -3064,9 +3070,11 @@
         const PROMO_IMAGE = 'promo/wro-tool-v2-instagram.jpg';
         const PROMO_CAPTION = 'Planning WRO RoboMission routes with the AstroGenius WRO Tool. Free, works offline and exports to Pybricks. Made in Brazil by @astrogenius.team\n\n#WRO #WorldRobotOlympiad #RoboMission #Pybricks #robotics';
 
+        // The preview image shares too
+        document.getElementById('wn-preview').addEventListener('click', () => document.getElementById('wn-share-btn').click());
+
         document.getElementById('wn-share-btn').addEventListener('click', async () => {
             const status = document.getElementById('wn-status');
-            const preview = document.getElementById('wn-preview');
             const btn = document.getElementById('wn-share-btn');
             btn.disabled = true;
             btn.textContent = 'Preparing image...';
@@ -3075,8 +3083,6 @@
                 if (!res.ok) throw new Error('HTTP ' + res.status);
                 const blob = await res.blob();
                 const file = new File([blob], 'astrogenius-wro-tool-v2.jpg', { type: 'image/jpeg' });
-                preview.src = URL.createObjectURL(blob);
-                preview.hidden = false;
                 let shared = false;
                 if (navigator.canShare && navigator.canShare({ files: [file] })) {
                     try {
