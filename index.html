@@ -1680,6 +1680,16 @@
                 ctx.strokeStyle = 'rgba(0, 23, 56, 0.85)';
                 ctx.lineWidth = 2;
                 ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+            } else if (isReverse) {
+                // Reverse moves: gold dashes on a navy band, the same gold as "Reverse" in the list
+                ctx.strokeStyle = NAVY;
+                ctx.lineWidth = 8;
+                ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+                ctx.strokeStyle = GOLD;
+                ctx.lineWidth = 4;
+                ctx.lineCap = 'butt';
+                ctx.setLineDash([10, 6]);
+                ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
             } else {
                 // White casing keeps the line readable on any mat color
                 ctx.strokeStyle = 'rgba(255, 255, 255, 0.95)';
@@ -1687,8 +1697,6 @@
                 ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
                 ctx.strokeStyle = NAVY;
                 ctx.lineWidth = 3;
-                // Reverse moves are dashed
-                if (isReverse) { ctx.setLineDash([9, 6]); ctx.lineCap = 'butt'; }
                 ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
             }
             ctx.restore();
@@ -1722,14 +1730,16 @@
             ctx.beginPath();
             if (ctx.roundRect) ctx.roundRect(-w / 2, -h / 2, w, h, 5);
             else ctx.rect(-w / 2, -h / 2, w, h);
-            ctx.fillStyle = isPreview ? 'rgba(0, 23, 56, 0.78)' : NAVY;
+            const rev = segReverse(j) && !isPreview;
+            ctx.fillStyle = isPreview ? 'rgba(0, 23, 56, 0.78)' : (rev ? GOLD : NAVY);
             ctx.fill();
+            if (rev) { ctx.lineWidth = 1.5; ctx.strokeStyle = NAVY; ctx.stroke(); }
 
             ctx.textBaseline = 'middle';
             ctx.textAlign = 'left';
-            ctx.fillStyle = '#ffffff';
+            ctx.fillStyle = rev ? NAVY : '#ffffff';
             ctx.fillText(distText, -w / 2 + padX, 1);
-            ctx.fillStyle = GOLD;
+            ctx.fillStyle = rev ? NAVY : GOLD;
             ctx.fillText(angleText, -w / 2 + padX + w1 + gap, 1);
             ctx.restore();
         }
