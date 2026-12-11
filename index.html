@@ -503,6 +503,25 @@
             color: var(--space);
         }
 
+        /* Point names, matching the discs on the map */
+        .pt-badge {
+            display: inline-grid;
+            place-items: center;
+            min-width: 20px;
+            height: 20px;
+            padding: 0 5px;
+            margin-left: 2px;
+            border-radius: 999px;
+            background: var(--space);
+            border: 1.5px solid var(--ice);
+            color: var(--ice);
+            font-size: 11px;
+            font-weight: 700;
+            line-height: 1;
+            vertical-align: 1px;
+        }
+        .pt-badge.start { background: var(--ice); color: var(--space); }
+
         /* Notes in the route plan */
         #action-list li.step-start .step-label { color: var(--steel); }
         .start-dot { width: 12px; height: 12px; margin: 0 5px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px var(--navy, #001738), 0 0 0 3px var(--steel); }
@@ -1243,6 +1262,14 @@
             return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         }
 
+        // Point names shared by the map and the list: S for the start, then 1, 2, 3...
+        function pointName(i) {
+            return i === 0 ? 'S' : String(i);
+        }
+        function pointBadge(i) {
+            return `<span class="pt-badge${i === 0 ? ' start' : ''}">${pointName(i)}</span>`;
+        }
+
         function noteButton(i, key) {
             const hasNote = !!(points[i] && points[i][key]);
             const label = hasNote ? 'Edit note' : 'Add a note after this step';
@@ -1292,7 +1319,7 @@
             } else {
                 const scale = getScale();
                 html += `<li class="step-start"><span class="step-no"></span><span class="start-dot" aria-hidden="true"></span>` +
-                    `<span class="step-label">Start</span><span class="step-value"></span>${noteButton(0, 'note')}</li>` + noteRow(0, 'note');
+                    `<span class="step-label">Start at ${pointBadge(0)}</span><span class="step-value"></span>${noteButton(0, 'note')}</li>` + noteRow(0, 'note');
 
                 for (let i = 0; i < P.length - 1; i++) {
                     const p1 = P[i], p2 = P[i + 1];
@@ -1305,7 +1332,7 @@
                         if (Math.abs(angle) >= 0.05) {
                             const dir = angle >= 0 ? 'right' : 'left';
                             html += row('step-turn', ICONS[dir],
-                                `Turn ${dir}<small>${angle >= 0 ? '+' : '−'}${Math.abs(angle).toFixed(1)}°</small>`,
+                                `Turn ${dir} at ${pointBadge(i)}<small>${angle >= 0 ? '+' : '−'}${Math.abs(angle).toFixed(1)}°</small>`,
                                 `${Math.abs(angle).toFixed(1)}<small>°</small>`, noteButton(i, 'turnNote'));
                             turned = true;
                         }
@@ -1314,7 +1341,7 @@
                     if (turned || points[i].turnNote) html += noteRow(i, 'turnNote');
 
                     const d = formatDistance(distanceMm);
-                    html += row('step-move', ICONS.move, 'Move', `${d.value}<small>${d.unit}</small>`,
+                    html += row('step-move', ICONS.move, `Move to ${pointBadge(i + 1)}`, `${d.value}<small>${d.unit}</small>`,
                         noteButton(i + 1, 'note'));
                     html += noteRow(i + 1, 'note');
                 }
@@ -1408,6 +1435,7 @@
             });
 
             for (let i = 0; i < P.length - 1; i++) drawLabel(P[i], P[i + 1], i > 0 ? P[i - 1] : null, false);
+            P.forEach((p, i) => drawPointNumber(p, i, P));
             P.forEach((p, i) => {
                 const n = [points[i].note, points[i].turnNote].filter(Boolean).join(' / ');
                 if (n) drawNoteBadge(p, n);
@@ -1416,6 +1444,36 @@
                 const n = P.length;
                 drawLabel(P[n - 1], mousePos, n > 1 ? P[n - 2] : null, true);
             }
+        }
+
+        // Point name (S, 1, 2...) in a small disc, placed away from the route lines
+        function drawPointNumber(p, i, P) {
+            // Put the disc on the side opposite to the segments around the point
+            let ax = 0, ay = 0;
+            [P[i - 1], P[i + 1]].forEach(q => {
+                if (!q) return;
+                const d = Math.hypot(q.x - p.x, q.y - p.y) || 1;
+                ax += (q.x - p.x) / d; ay += (q.y - p.y) / d;
+            });
+            let len = Math.hypot(ax, ay);
+            if (len < 0.2) { ax = -1; ay = 1; len = Math.SQRT2; } // straight line through: bottom left
+            const off = 19;
+            const x = p.x - ax / len * off, y = p.y - ay / len * off;
+            const label = pointName(i);
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(x, y, 10, 0, Math.PI * 2);
+            ctx.fillStyle = i === 0 ? '#ffffff' : NAVY;
+            ctx.fill();
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = i === 0 ? NAVY : '#ffffff';
+            ctx.stroke();
+            ctx.font = `700 11px ${FONT}`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = i === 0 ? NAVY : '#ffffff';
+            ctx.fillText(label, x, y + 0.5);
+            ctx.restore();
         }
 
         // Small gold tag with the note text, next to its point
