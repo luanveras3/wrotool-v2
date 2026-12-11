@@ -1,6 +1,6 @@
 // AstroGenius WRO Tool service worker: keeps the app working offline.
 // Bump VERSION whenever any file below changes, so users get the update.
-const VERSION = 'wrotool-v2.9.1';
+const VERSION = 'wrotool-v2.9.2';
 
 const FILES = [
   './',
