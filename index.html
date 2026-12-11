@@ -794,6 +794,7 @@
         .wn-ask p { margin: 0 0 12px; font-size: 14px; line-height: 1.5; }
         .wn-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
         .wn-actions .btn { text-decoration: none; }
+        .wn-preview { display: block; width: 160px; margin: 12px auto 0; border-radius: 8px; box-shadow: 0 10px 30px -10px rgba(0, 0, 0, .6); }
         .wn-status { margin: 10px 0 0 !important; color: var(--star); font-size: 13px !important; }
         .wn-start {
             display: block; width: 100%; margin-top: 14px; height: 40px;
@@ -1137,11 +1138,12 @@
                     <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8.8a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1"/></svg><div><b>Works offline</b><span>Install it as an app and use it at the competition table.</span></div></li>
             </ul>
             <div class="wn-ask">
-                <p><b>Using the WRO Tool with your team?</b> Help other teams find it: share it with coaches and tag <b>@astrogenius.team</b> when you post about it.</p>
+                <p><b>Using the WRO Tool with your team?</b> Help other teams find it: post a ready-made image on Instagram and tag <b>@astrogenius.team</b>.</p>
                 <div class="wn-actions">
                     <button type="button" class="btn btn-primary" id="wn-share-btn">Share the tool</button>
                     <a class="btn" href="https://www.instagram.com/astrogenius.team/" target="_blank" rel="noopener">Follow on Instagram</a>
                 </div>
+                <img id="wn-preview" class="wn-preview" alt="Image to post on Instagram" hidden>
                 <p class="wn-status" id="wn-status" hidden></p>
             </div>
             <button class="wn-start" value="close" autofocus>Start planning</button>
@@ -2933,21 +2935,236 @@
         // Click outside the card closes it
         whatsNew.addEventListener('click', (e) => { if (e.target === whatsNew) whatsNew.close(); });
         document.getElementById('open-whats-new').addEventListener('click', openWhatsNew);
-        document.getElementById('wn-share-btn').addEventListener('click', async () => {
-            const url = location.origin + location.pathname;
-            const status = document.getElementById('wn-status');
-            const data = { title: 'AstroGenius WRO Tool', text: 'Free route planner for WRO RoboMission, with Pybricks export. Made by @astrogenius.team', url };
-            try {
-                if (navigator.share) { await navigator.share(data); status.textContent = 'Thank you for sharing!'; status.hidden = false; return; }
-            } catch (e) { if (e && e.name === 'AbortError') return; }
-            try {
-                await navigator.clipboard.writeText(`${data.text}\n${url}`);
-                status.textContent = 'Link copied. Paste it in your team or coaches group. Thank you!';
-            } catch (e) {
-                status.textContent = url;
+        // --- PROMO IMAGE FOR INSTAGRAM (1080 x 1350) ---
+        // Built on a canvas in the browser. It shows a generic example route,
+        // never the user's own route, so no team strategy is exposed.
+        const PROMO_CAPTION = 'Planning WRO RoboMission routes with the AstroGenius WRO Tool. Free, works offline and exports to Pybricks. Made in Brazil by @astrogenius.team\n\n#WRO #WorldRobotOlympiad #RoboMission #Pybricks #robotics';
+
+        function loadImage(src) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                img.onload = () => resolve(img);
+                img.onerror = reject;
+                img.src = src;
+            });
+        }
+
+        async function buildPromoImage() {
+            const W = 1080, H = 1350;
+            const c = document.createElement('canvas');
+            c.width = W; c.height = H;
+            const g = c.getContext('2d');
+            try { await document.fonts.load('800 80px Saira'); await document.fonts.load('500 30px Saira'); } catch (e) {}
+            const F = (w, s) => `${w} ${s}px 'Saira', 'Segoe UI', system-ui, sans-serif`;
+            const wide = (on) => { if ('fontStretch' in g) g.fontStretch = on ? 'expanded' : 'normal'; };
+
+            // Background and orbits around the patch
+            g.fillStyle = '#001738';
+            g.fillRect(0, 0, W, H);
+            const cx = 150, cy = 150;
+            g.lineWidth = 2;
+            [120, 230, 380, 580, 820, 1100].forEach((r, i) => {
+                g.beginPath();
+                g.arc(cx, cy, r, 0, Math.PI * 2);
+                g.strokeStyle = i === 3 ? 'rgba(245, 183, 0, .45)' : 'rgba(26, 56, 102, .9)';
+                g.setLineDash(i === 3 ? [4, 12] : []);
+                g.stroke();
+            });
+            g.setLineDash([]);
+            // satellite on the gold orbit
+            const sa = -0.18;
+            g.fillStyle = '#f5b700';
+            g.beginPath(); g.arc(cx + 580 * Math.cos(sa), cy + 580 * Math.sin(sa), 10, 0, Math.PI * 2); g.fill();
+            g.strokeStyle = 'rgba(245, 183, 0, .35)'; g.lineWidth = 3;
+            g.beginPath(); g.arc(cx + 580 * Math.cos(sa), cy + 580 * Math.sin(sa), 22, 0, Math.PI * 2); g.stroke();
+
+            // Patch
+            const patch = await loadImage(document.getElementById('astrogenius-logo').src);
+            g.save();
+            g.shadowColor = 'rgba(245, 183, 0, .45)'; g.shadowBlur = 50;
+            g.fillStyle = '#f5b700';
+            g.beginPath(); g.arc(cx, cy, 96, 0, Math.PI * 2); g.fill();
+            g.restore();
+            g.fillStyle = '#001738'; g.beginPath(); g.arc(cx, cy, 91, 0, Math.PI * 2); g.fill();
+            g.fillStyle = '#ffffff'; g.beginPath(); g.arc(cx, cy, 87, 0, Math.PI * 2); g.fill();
+            g.drawImage(patch, cx - 84, cy - 84, 168, 168);
+
+            // Title block
+            g.textBaseline = 'alphabetic';
+            g.fillStyle = '#8796b3';
+            wide(true); g.font = F(500, 36);
+            g.fillText('AstroGenius Robotics', 290, 128);
+            g.fillStyle = '#eaf0fa';
+            g.font = F(800, 104);
+            g.fillText('WRO Tool', 286, 222);
+            wide(false);
+            // version chip
+            g.font = F(700, 30);
+            const chip = 'Version 2';
+            const cw = g.measureText(chip).width + 44;
+            g.fillStyle = '#f5b700';
+            g.beginPath(); g.roundRect ? g.roundRect(290, 252, cw, 52, 26) : g.rect(290, 252, cw, 52); g.fill();
+            g.fillStyle = '#001738';
+            g.fillText(chip, 312, 289);
+
+            // Example mat with an example route
+            const mx = 60, my = 360, mw = 960, mh = 465; // mat ratio ~ 2362 x 1143
+            g.save();
+            g.beginPath(); g.roundRect ? g.roundRect(mx, my, mw, mh, 22) : g.rect(mx, my, mw, mh); g.clip();
+            g.fillStyle = '#eef0ea'; g.fillRect(mx, my, mw, mh);
+            g.strokeStyle = 'rgba(0, 23, 56, .06)'; g.lineWidth = 2;
+            for (let x = mx; x < mx + mw; x += 40) { g.beginPath(); g.moveTo(x, my); g.lineTo(x, my + mh); g.stroke(); }
+            for (let y = my; y < my + mh; y += 40) { g.beginPath(); g.moveTo(mx, y); g.lineTo(mx + mw, y); g.stroke(); }
+            // example field: start area, black lines, coloured mission areas
+            g.fillStyle = '#d7dde6'; g.fillRect(mx, my + mh - 150, 150, 150);
+            g.fillStyle = '#111827';
+            g.fillRect(mx + 470, my, 14, mh);
+            g.fillRect(mx, my + mh - 70, mw, 14);
+            [['#e03131', 120], ['#1971c2', 280], ['#2f9e44', 560], ['#f5b700', 760]].forEach(([col, x]) => {
+                g.fillStyle = col; g.fillRect(mx + x, my + 60, 120, 90);
+            });
+            g.restore();
+
+            // Example route: forward, turn left, forward, reverse a little, turn right, forward
+            const pts = [[mx + 90, my + 385], [mx + 420, my + 385], [mx + 420, my + 175], [mx + 420, my + 265], [mx + 720, my + 265], [mx + 860, my + 205]];
+            const reverseSeg = 2;
+            for (let i = 0; i < pts.length - 1; i++) {
+                const [a, b] = [pts[i], pts[i + 1]];
+                g.lineCap = 'round';
+                g.strokeStyle = '#ffffff'; g.lineWidth = 14;
+                g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke();
+                g.strokeStyle = '#001738'; g.lineWidth = 6;
+                g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke();
             }
-            status.hidden = false;
+            // the reverse move, drawn beside the line it backs over so both stay visible
+            {
+                const [a, b] = [pts[2], pts[3]];
+                const off = 16;
+                g.strokeStyle = '#ffffff'; g.lineWidth = 14; g.lineCap = 'round';
+                g.beginPath(); g.moveTo(a[0] - off, a[1]); g.lineTo(b[0] - off, b[1]); g.stroke();
+                g.strokeStyle = '#e5232e'; g.lineWidth = 7; g.lineCap = 'butt'; g.setLineDash([16, 9]);
+                g.beginPath(); g.moveTo(a[0] - off, a[1]); g.lineTo(b[0] - off, b[1]); g.stroke();
+                g.setLineDash([]);
+            }
+            // start arrow
+            g.fillStyle = '#f5b700'; g.strokeStyle = '#001738'; g.lineWidth = 4; g.lineJoin = 'round';
+            g.beginPath(); g.moveTo(pts[0][0] + 20, pts[0][1] - 16); g.lineTo(pts[0][0] + 58, pts[0][1]); g.lineTo(pts[0][0] + 20, pts[0][1] + 16); g.closePath(); g.fill(); g.stroke();
+            pts.forEach((p, i) => {
+                const last = i === pts.length - 1;
+                g.beginPath(); g.arc(p[0], p[1], last ? 17 : 11, 0, Math.PI * 2);
+                g.fillStyle = i === 0 ? '#ffffff' : last ? '#f5b700' : '#001738'; g.fill();
+                g.lineWidth = 5; g.strokeStyle = i === 0 || last ? '#001738' : '#ffffff'; g.stroke();
+            });
+            // labels
+            const pill = (x, y, a, b, red) => {
+                g.font = F(700, 26);
+                const w1 = g.measureText(a).width, w2 = g.measureText(b).width, w = w1 + w2 + 54;
+                g.fillStyle = red ? '#e5232e' : '#001738';
+                g.beginPath(); g.roundRect ? g.roundRect(x - w / 2, y - 22, w, 44, 10) : g.rect(x - w / 2, y - 22, w, 44); g.fill();
+                g.fillStyle = '#ffffff'; g.fillText(a, x - w / 2 + 18, y + 9);
+                g.fillStyle = red ? '#ffffff' : '#f5b700'; g.fillText(b, x - w / 2 + 36 + w1, y + 9);
+            };
+            pill(mx + 255, my + 385, '812 mm', '0°');
+            pill(mx + 545, my + 205, '517 mm', '−90°');
+            pill(mx + 290, my + 270, '−221 mm', '0°', true);
+            pill(mx + 590, my + 330, '738 mm', '90°');
+            // note tag at the top of the climb
+            g.font = F(700, 24);
+            const note = 'Close the claw';
+            const nw = g.measureText(note).width + 34;
+            const nx = pts[2][0] + 24, ny = pts[2][1] - 62;
+            g.fillStyle = '#f5b700'; g.strokeStyle = '#001738'; g.lineWidth = 3;
+            g.beginPath(); g.roundRect ? g.roundRect(nx, ny, nw, 42, 8) : g.rect(nx, ny, nw, 42); g.fill(); g.stroke();
+            g.fillStyle = '#001738'; g.fillText(note, nx + 17, ny + 29);
+
+            // Features
+            const feats = [
+                ['Official WRO mats, offline', 'Distances and turns'],
+                ['Reverse moves and notes', 'Export to Pybricks'],
+            ];
+            let fy = 920;
+            g.font = F(600, 36);
+            feats.forEach(row => {
+                row.forEach((txt, k) => {
+                    const fx = 70 + k * 500;
+                    g.fillStyle = '#f5b700';
+                    g.beginPath(); g.arc(fx + 14, fy - 12, 14, 0, Math.PI * 2); g.fill();
+                    g.strokeStyle = '#001738'; g.lineWidth = 4; g.lineCap = 'round'; g.lineJoin = 'round';
+                    g.beginPath(); g.moveTo(fx + 7, fy - 12); g.lineTo(fx + 12, fy - 6); g.lineTo(fx + 21, fy - 18); g.stroke();
+                    g.fillStyle = '#eaf0fa';
+                    g.font = F(600, 32);
+                    g.fillText(txt, fx + 44, fy);
+                });
+                fy += 74;
+            });
+
+            // Footer: link, handle, Brazil
+            g.fillStyle = '#072450';
+            g.fillRect(0, H - 250, W, 250);
+            g.fillStyle = '#f5b700'; g.fillRect(0, H - 250, W, 6);
+            g.fillStyle = '#8796b3'; g.font = F(500, 30);
+            g.fillText('Free at', 70, H - 168);
+            g.fillStyle = '#eaf0fa'; g.font = F(700, 40);
+            g.fillText((location.host + location.pathname).replace(/\/$/, ''), 70, H - 118);
+            g.fillStyle = '#f5b700'; wide(true); g.font = F(800, 44);
+            g.fillText('@astrogenius.team', 70, H - 52);
+            wide(false);
+            // flag
+            const fx = W - 190, fyy = H - 160;
+            g.save();
+            g.beginPath(); g.roundRect ? g.roundRect(fx, fyy, 120, 84, 10) : g.rect(fx, fyy, 120, 84); g.clip();
+            g.fillStyle = '#009c3b'; g.fillRect(fx, fyy, 120, 84);
+            g.fillStyle = '#ffdf00'; g.beginPath(); g.moveTo(fx + 60, fyy + 9); g.lineTo(fx + 111, fyy + 42); g.lineTo(fx + 60, fyy + 75); g.lineTo(fx + 9, fyy + 42); g.closePath(); g.fill();
+            g.fillStyle = '#002776'; g.beginPath(); g.arc(fx + 60, fyy + 42, 20, 0, Math.PI * 2); g.fill();
+            g.strokeStyle = '#ffffff'; g.lineWidth = 3.5; g.beginPath(); g.moveTo(fx + 41, fyy + 38); g.quadraticCurveTo(fx + 60, fyy + 31, fx + 79, fyy + 45); g.stroke();
+            g.restore();
+            g.fillStyle = '#8796b3'; g.font = F(600, 24); g.textAlign = 'center';
+            g.fillText('Made in Brazil', fx + 60, fyy + 116);
+            g.textAlign = 'left';
+
+            return new Promise(resolve => c.toBlob(resolve, 'image/png'));
+        }
+
+        document.getElementById('wn-share-btn').addEventListener('click', async () => {
+            const status = document.getElementById('wn-status');
+            const preview = document.getElementById('wn-preview');
+            const btn = document.getElementById('wn-share-btn');
+            btn.disabled = true;
+            btn.textContent = 'Creating image...';
+            try {
+                const blob = await buildPromoImage();
+                const file = new File([blob], 'astrogenius-wro-tool.png', { type: 'image/png' });
+                preview.src = URL.createObjectURL(blob);
+                preview.hidden = false;
+                let shared = false;
+                if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                    try {
+                        await navigator.share({ files: [file], text: PROMO_CAPTION });
+                        shared = true;
+                        status.textContent = 'Thank you for sharing!';
+                    } catch (e) {
+                        if (e && e.name === 'AbortError') { status.textContent = 'Image ready. Tap the button again to share it.'; status.hidden = false; return; }
+                    }
+                }
+                if (!shared) {
+                    downloadBlob(blob, file.name);
+                    let copied = false;
+                    try { await navigator.clipboard.writeText(PROMO_CAPTION); copied = true; } catch (e) {}
+                    status.textContent = copied
+                        ? 'Image saved and caption copied. Post it on Instagram and paste the caption. Thank you!'
+                        : 'Image saved. Post it on Instagram and tag @astrogenius.team. Thank you!';
+                }
+                status.hidden = false;
+            } catch (err) {
+                console.error('Could not create the image:', err);
+                status.textContent = 'Could not create the image on this browser.';
+                status.hidden = false;
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Share the tool';
+            }
         });
+
         (() => {
             let seen = null;
             try { seen = localStorage.getItem('astrogenius_whats_new_seen'); } catch (e) {}
