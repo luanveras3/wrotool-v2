@@ -1229,7 +1229,7 @@
                     <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8.8a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1"/></svg><div><b>Works offline</b><span>Install it as an app and use it at the competition table.</span></div></li>
             </ul>
             <div class="wn-ask">
-                <img id="wn-preview" class="wn-preview" src="promo/wro-tool-v2-instagram.jpg" alt="Image to post on Instagram" title="Tap to share this image" loading="lazy">
+                <img id="wn-preview" class="wn-preview" src="promo/astroroute-instagram.jpg" alt="Image to post on Instagram" title="Tap to share this image" loading="lazy">
                 <div class="wn-ask-body">
                     <p><b>Using AstroRoute with your team?</b> Help other teams find it: post this image on Instagram and tag <b>@astrogenius.team</b>.</p>
                     <div class="wn-actions">
@@ -3067,7 +3067,7 @@
             openWhatsNew();
         });
         // --- PROMO IMAGE FOR INSTAGRAM (1080 x 1350) ---
-        const PROMO_IMAGE = 'promo/wro-tool-v2-instagram.jpg';
+        const PROMO_IMAGE = 'promo/astroroute-instagram.jpg';
         const PROMO_CAPTION = 'Planning WRO RoboMission routes with AstroRoute by @astrogenius.team. Free, works offline and exports to Pybricks. Made in Brazil by @astrogenius.team\n\n#WRO #WorldRobotOlympiad #RoboMission #Pybricks #robotics';
 
         // The preview image shares too
@@ -3082,7 +3082,7 @@
                 const res = await fetch(PROMO_IMAGE);
                 if (!res.ok) throw new Error('HTTP ' + res.status);
                 const blob = await res.blob();
-                const file = new File([blob], 'astrogenius-wro-tool-v2.jpg', { type: 'image/jpeg' });
+                const file = new File([blob], 'astroroute-instagram.jpg', { type: 'image/jpeg' });
                 let shared = false;
                 if (navigator.canShare && navigator.canShare({ files: [file] })) {
                     try {
