@@ -1,6 +1,6 @@
 {
-  "name": "AstroGenius WRO Tool",
-  "short_name": "WRO Tool",
+  "name": "AstroRoute by AstroGenius",
+  "short_name": "AstroRoute",
   "description": "Route planner for the WRO field mat: distances and turn angles for your robot.",
   "start_url": "./",
   "scope": "./",
