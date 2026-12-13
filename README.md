@@ -1,4 +1,6 @@
-# AstroGenius WRO Tool
+# AstroRoute
+
+by AstroGenius Robotics Team
 
 Route planner for the WRO RoboMission field mat. Load a mat, click to draw the robot's route, and read the distance and turn angle for every step.
 
