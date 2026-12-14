@@ -8,7 +8,8 @@ const { OUT, PORT, serve, ensureMat, browserPath } = require('./common');
 const installOverlay = require('./overlay');
 
 const FRAMES = path.join(OUT, 'frames');
-const DPR = 3;
+// The page is 3x the 540x960 stage; the app's canvas also draws at 3x
+const SCALE = 3;
 const wait = ms => new Promise(r => setTimeout(r, ms));
 // Route on the Junior 2026 mat, as fractions of the mat (x, y)
 const ROUTE = [[0.785, 0.50], [0.545, 0.50], [0.545, 0.21], [0.33, 0.21], [0.33, 0.62], [0.205, 0.62]];
@@ -17,31 +18,38 @@ const EXACT = [[0, '560'], [2, '330']];
 // Notes: [point index, text]. A note on point i runs when the robot arrives there.
 const NOTES = [[2, 'Open grabber'], [3, 'Close grabber'], [5, 'Lower the arm']];
 
-// Narration for ElevenLabs, one line per scene (English). Timecodes come from the recording.
-const VOICE = {
-  // About 2.5 words per second: each line fits the length of its scene
-  intro: 'Meet AstroRoute: the free route planner for WRO RoboMission, made in Brazil.',
-  mat: 'Open the official Junior 2026 mat. It stays on your device, so it works offline.',
-  draw: 'Click the mat to draw your robot\'s path. Every move and every turn is measured for you, in millimeters and degrees.',
-  exact: 'Need exact numbers? Click any value in the route plan and type it, like five hundred sixty millimeters. The route on the mat follows your changes.',
-  notes: 'Now, the part your attachments will love. Add a note after any move: open grabber, close grabber, lower the arm. Each note is saved with the route and shows up on the mat, right where it happens, so the whole team can see what the robot does at every point.',
-  python: 'Copy the route as Pybricks Python. Your notes come along as comments, right where your attachment code goes.',
-  blocks: 'Prefer blocks? Download a Pybricks blocks file and import it. Your notes come along as comment blocks.',
-  outro: 'AstroRoute. Free and offline. Find it at route dot astrogenius dot com dot br.'
-};
+// Point dragged in the edit scene: [point index, where to drop it], as fractions of the mat
+const DRAG = [4, [0.29, 0.75]];
 
-(async () => {
+// Narration (English), one line per scene. narrate.js voices them with ElevenLabs.
+// When voices exist in out/voice, each scene lasts at least as long as its line, so there are no long gaps or overlaps.
+const VOICE = {
+  intro: 'Meet AstroRoute: the free route planner for WRO RoboMission teams, made in Brazil by AstroGenius Robotics.',
+  mat: 'Start by opening the official Junior 2026 mat. It\'s saved right on your device, so everything keeps working offline at the competition.',
+  draw: 'Now click the mat to draw your robot\'s path. Every click adds a point, and AstroRoute measures each move and each turn for you, in millimeters and degrees.',
+  edit: 'Point in the wrong place? Just drag it where it belongs, and every distance updates. Changed your mind? Undo and redo bring it right back, as many times as you need.',
+  exact: 'When you know the real numbers, click any value in the route plan and type it in, like five hundred sixty millimeters, or three hundred thirty. The route on the mat follows every change.',
+  notes: 'And now, the part your attachments will love. Add a note after any move: open grabber, close grabber, lower the arm. Each note is saved with the route and shows up on the mat, right where it happens, so the whole team knows exactly what the robot does at every point.',
+  python: 'Then copy the route as Pybricks Python. Your notes come along as comments, right where the code for your attachments goes. Just paste it and add your motors.',
+  blocks: 'Prefer blocks? Download a Pybricks blocks file and import it in Pybricks. Your notes come along there too, as comment blocks.',
+  outro: 'AstroRoute. Free, offline and made for WRO teams. Try it now at route dot astrogenius dot com dot br.'
+};
+module.exports = { VOICE };
+
+if (require.main === module) (async () => {
   fs.rmSync(FRAMES, { recursive: true, force: true });
   fs.mkdirSync(FRAMES, { recursive: true });
   const MAT_PDF = await ensureMat();
   const server = await serve();
   const browser = await chromium.launch({ executablePath: browserPath(), headless: true, args: ['--force-color-profile=srgb', '--hide-scrollbars'] });
-  const context = await browser.newContext({ viewport: { width: 540, height: 960 }, deviceScaleFactor: DPR, serviceWorkers: 'block', acceptDownloads: true });
-  await context.addInitScript(() => {
+  const context = await browser.newContext({ viewport: { width: 540 * SCALE, height: 960 * SCALE }, deviceScaleFactor: 1, serviceWorkers: 'block', acceptDownloads: true });
+  await context.addInitScript(scale => {
+    // Inside the app frame: draw the map canvas at high resolution
+    if (window !== window.top) Object.defineProperty(window, 'devicePixelRatio', { get: () => scale });
     try { localStorage.setItem('astrogenius_whats_new_seen', '2.0'); } catch (e) {}
     window.__copied = '';
     try { navigator.clipboard.writeText = async t => { window.__copied = t; }; } catch (e) {}
-  });
+  }, SCALE);
   const page = await context.newPage();
   const downloads = [];
   page.on('download', d => downloads.push(d.suggestedFilename()));
@@ -83,8 +91,8 @@ const VOICE = {
   const matRect = () => rect('#canvas');
   const matPt = async ([fx, fy]) => { const [x, y, w, h] = await matRect(); return [x + w * fx, y + h * fy]; };
   const centerOf = async sel => { const [x, y, w, h] = await rect(sel); return [x + w / 2, y + h / 2]; };
-  const moveTo = async (appPt, ms = 650) => { const [x, y] = await toStage(...appPt); await vo('move', x, y, ms); await page.mouse.move(x, y); return [x, y]; };
-  const click = async (appPt, ms) => { const [x, y] = await moveTo(appPt, ms); await wait(120); await vo('ripple'); await page.mouse.click(x, y); };
+  const moveTo = async (appPt, ms = 650) => { const [x, y] = await toStage(...appPt); await vo('move', x, y, ms); await page.mouse.move(x * SCALE, y * SCALE); return [x, y]; };
+  const click = async (appPt, ms) => { const [x, y] = await moveTo(appPt, ms); await wait(120); await vo('ripple'); await page.mouse.click(x * SCALE, y * SCALE); };
   // Scroll only the app's sidebar so an element sits at a given height in it
   // The route list has its own scroll inside the sidebar: bring the element into view in the list first
   const sidebarTo = async (sel, frac = 0.5) => {
@@ -122,19 +130,29 @@ const VOICE = {
     frames.push({ t: f.metadata.timestamp, file });
     cdp.send('Page.screencastFrameAck', { sessionId: f.sessionId }).catch(() => {});
   });
-  await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 95, maxWidth: 540 * DPR, maxHeight: 960 * DPR, everyNthFrame: 1 });
+  await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 95, maxWidth: 540 * SCALE, maxHeight: 960 * SCALE, everyNthFrame: 1 });
   const marks = { start: Date.now() / 1000 };
-  const scene = name => { marks[name] = Date.now() / 1000; };
+  // Voice length per scene, if narrate.js --voices has run: a scene ends no sooner than its line (+0.6 s)
+  const durFile = path.join(OUT, 'voice', 'durations.json');
+  const voiceLen = fs.existsSync(durFile) ? JSON.parse(fs.readFileSync(durFile, 'utf8')) : {};
+  if (!Object.keys(voiceLen).length) console.log('No voice lengths found: scenes keep their own timing');
+  let current = null;
+  const holdForVoice = async () => {
+    if (!current || !voiceLen[current]) return;
+    const left = marks[current] + voiceLen[current] + 0.6 - Date.now() / 1000;
+    if (left > 0) await wait(left * 1000);
+  };
+  const scene = async name => { await holdForVoice(); current = name; marks[name] = Date.now() / 1000; };
 
   // 1. Intro
-  scene('intro');
+  await scene('intro');
   await vo('card', 'intro');
   await wait(5200);
   await vo('card', null);
   await wait(900);
 
   // 2. Open the official Junior 2026 mat
-  scene('mat');
+  await scene('mat');
   await vo('caption', 'Open the official <b>WRO Junior 2026</b> mat', 150);
   const fm = await rect('button[data-cat="Junior"]');
   await focus([900, fm[1] - 80, 380, 214], 1300);
@@ -150,7 +168,7 @@ const VOICE = {
   await wait(1200);
 
   // 3. Draw the route
-  scene('draw');
+  await scene('draw');
   await vo('caption', null);
   await focus(await matRect(), 1300);
   await vo('caption', 'Click the mat. Get every <b>distance</b> and <b>turn</b>.', 150);
@@ -159,11 +177,37 @@ const VOICE = {
     await click(await matPt(ROUTE[i]), i === 0 ? 900 : 700);
     await wait(520);
   }
-  await wait(900);
+  await wait(700);
+
+  // 4. Edit: drag a point, then undo and redo
+  await scene('edit');
+  await vo('caption', 'Drag a point to <b>move it</b>', 150);
+  const dragFrom = await matPt(ROUTE[DRAG[0]]), dragTo = await matPt(DRAG[1]);
+  await moveTo(dragFrom, 700);
+  await wait(300);
+  await vo('ripple');
+  await page.mouse.down();
+  for (let k = 1; k <= 45; k++) {
+    const e = k / 45, f = e < .5 ? 2 * e * e : 1 - Math.pow(-2 * e + 2, 2) / 2;
+    const [x, y] = await toStage(dragFrom[0] + (dragTo[0] - dragFrom[0]) * f, dragFrom[1] + (dragTo[1] - dragFrom[1]) * f);
+    await vo('place', x, y);
+    await page.mouse.move(x * SCALE, y * SCALE);
+    await wait(22);
+  }
+  await page.mouse.up();
+  await wait(1300);
+  await vo('caption', '<b>Undo</b> and <b>redo</b>, anytime', 150);
+  for (const [btn, pause] of [['#undo-btn', 1300], ['#redo-btn', 1300], ['#undo-btn', 1000]]) {
+    await click(await centerOf(btn), 700);
+    await wait(pause);
+  }
+  const back = await app.evaluate(() => document.getElementById('redo-btn').disabled === false);
+  if (!back) throw new Error('Undo/redo did not run');
+  await wait(400);
   await vo('showCursor', false);
 
-  // 4. Exact values, typed in the route plan
-  scene('exact');
+  // 5. Exact values, typed in the route plan
+  await scene('exact');
   await vo('caption', null);
   await app.evaluate(() => document.getElementById('center-bar').scrollTo({ top: 0 }));
   await focus([920, 72, 360, 203], 1300);
@@ -181,15 +225,15 @@ const VOICE = {
     await type(v, 140);
     await wait(500);
     await page.keyboard.press('Enter');
-    await wait(1100);
+    await wait(800);
   }
   await vo('showCursor', false);
   // The route on the mat follows
   await focus(await matRect(), 1300);
-  await wait(1300);
+  await wait(800);
 
-  // 5. Notes for the attachments
-  scene('notes');
+  // 6. Notes for the attachments
+  await scene('notes');
   await vo('caption', null);
   await wait(300);
   await vo('caption', 'Add notes for your attachments', 150);
@@ -201,14 +245,14 @@ const VOICE = {
     await focus([920, r[1] - 100, 360, 203], 1000);
     await vo('showCursor', true);
     const row = await rect(`#action-list li[data-flash="segment"][data-index="${pt - 1}"]`);
-    await moveTo([row[0] + row[2] * 0.55, row[1] + row[3] / 2], 650);
-    await wait(250);
-    await click(await centerOf(sel), 500);
-    await wait(450);
-    await type(text, 85);
-    await wait(450);
+    await moveTo([row[0] + row[2] * 0.55, row[1] + row[3] / 2], 550);
+    await wait(150);
+    await click(await centerOf(sel), 450);
+    await wait(300);
+    await type(text, 65);
+    await wait(300);
     await page.keyboard.press('Enter');
-    await wait(1000);
+    await wait(700);
     const ok = await app.evaluate(t => [...document.querySelectorAll('#action-list li.step-note span')].some(e => e.textContent === t), text);
     if (!ok) throw new Error('Note not added: ' + text);
   }
@@ -217,10 +261,10 @@ const VOICE = {
   await vo('caption', null);
   await focus(await matRect(), 1300);
   await vo('caption', 'Each note sits <b>where it happens</b>', 150);
-  await wait(3200);
+  await wait(1600);
 
-  // 6. Pybricks Python: notes become comments
-  scene('python');
+  // 7. Pybricks Python: notes become comments
+  await scene('python');
   await vo('caption', null);
   await sidebarTo('#pybricks-python-btn', 0.6);
   await settle();
@@ -241,8 +285,8 @@ const VOICE = {
   await page.evaluate(() => window.footer(true));
   await wait(600);
 
-  // 7. Pybricks blocks file
-  scene('blocks');
+  // 8. Pybricks blocks file
+  await scene('blocks');
   await vo('caption', null);
   const pb = await rect('#pybricks-blocks-btn');
   await focus([920, pb[1] - 130, 360, 203], 1000);
@@ -252,20 +296,22 @@ const VOICE = {
   const fileName = downloads.at(-1) || 'junior_2026_route.py';
   await vo('showCursor', false);
   await vo('chip', fileName + '  ·  Import it in Pybricks');
-  await wait(1200);
+  await wait(700);
   // Read the app's own confirmation under the buttons
   await sidebarTo('#pybricks-note', 0.5);
   await settle();
   const nt = await rect('#pybricks-note');
   await focus([920, nt[1] - 100, 360, 203], 1100);
-  await wait(3600);
+  await wait(2200);
   await vo('chip', null);
 
-  // 8. Outro
-  scene('outro');
+  // 9. Outro
+  await scene('outro');
   await vo('caption', null);
   await vo('card', 'outro');
-  await wait(6000);
+  await wait(4500);
+  await holdForVoice();
+  await wait(700);
   marks.end = Date.now() / 1000;
   await cdp.send('Page.stopScreencast');
   await wait(300);

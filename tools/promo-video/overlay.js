@@ -2,7 +2,7 @@
 module.exports = function installOverlay() {
   if (window.__vo) return;
   const css = `
-  #vo-root{position:fixed;inset:0;pointer-events:none;z-index:2147483000;font-family:Saira,system-ui,sans-serif}
+  #vo-root{position:absolute;inset:0;pointer-events:none;z-index:2147483000;font-family:Saira,system-ui,sans-serif}
   #vo-cursor{position:absolute;left:0;top:0;width:26px;height:26px;transform:translate(-3px,-2px);opacity:0;transition:opacity .3s}
   #vo-cursor svg{filter:drop-shadow(0 2px 3px rgba(0,0,0,.55))}
   .vo-ripple{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:3px solid #f5b700;animation:vo-rip .55s ease-out forwards}
@@ -45,7 +45,7 @@ module.exports = function installOverlay() {
   const root = document.createElement('div'); root.id = 'vo-root';
   root.innerHTML = `<div id="vo-cursor"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M4 2l15 11.2-6.6.9 3.9 7.3-2.7 1.4-3.8-7.4L4 20z" fill="#fff" stroke="#001738" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
     <div id="vo-cap"></div><div id="vo-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg><span></span></div><div id="vo-code"><div class="h"><i></i>Pybricks Python · copied</div><pre></pre></div>`;
-  document.body.appendChild(root);
+  (document.getElementById('stage') || document.body).appendChild(root);
   const cur = root.querySelector('#vo-cursor'), cap = root.querySelector('#vo-cap');
   let cx = 470, cy = 900;
   const place = (x, y) => { cx = x; cy = y; cur.style.left = x + 'px'; cur.style.top = y + 'px'; };
