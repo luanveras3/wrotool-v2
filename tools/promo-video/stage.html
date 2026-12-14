@@ -2,8 +2,9 @@
 <html><head><meta charset="utf-8">
 <style>
 @font-face { font-family: Saira; src: url('/fonts/saira-latin.woff2') format('woff2'); font-weight: 100 900; }
-html, body { margin: 0; width: 540px; height: 960px; overflow: hidden; font-family: Saira, system-ui, sans-serif; }
-body { background: radial-gradient(110% 60% at 50% 45%, #0b2c60 0%, #001738 55%, #000a1c 100%); }
+html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; font-family: Saira, system-ui, sans-serif; background: #000a1c; }
+/* The stage is laid out at 540x960 and scaled to fill the page (1620x2880 when recording), so every frame is captured at full resolution */
+#stage { position: absolute; left: 0; top: 0; width: 540px; height: 960px; overflow: hidden; transform-origin: 0 0; background: radial-gradient(110% 60% at 50% 45%, #0b2c60 0%, #001738 55%, #000a1c 100%); }
 .bg-rings { position: absolute; left: 50%; top: 46%; width: 0; height: 0; }
 .bg-rings i { position: absolute; border-radius: 50%; border: 1px solid rgba(26, 56, 102, .7); transform: translate(-50%, -50%); }
 .bg-rings i.lit { border: 1.5px dashed rgba(245, 183, 0, .35); }
@@ -23,6 +24,7 @@ body { background: radial-gradient(110% 60% at 50% 45%, #0b2c60 0%, #001738 55%,
 #footer .url { color: #f5b700; font-size: 18px; font-weight: 700; letter-spacing: .02em; }
 </style></head>
 <body>
+<div id="stage">
 <div class="bg-rings"><i style="width:340px;height:340px"></i><i style="width:620px;height:620px"></i><i class="lit" style="width:900px;height:900px"></i><i style="width:1250px;height:1250px"></i></div>
 <div class="glow"></div>
 <div id="monitor">
@@ -30,9 +32,13 @@ body { background: radial-gradient(110% 60% at 50% 45%, #0b2c60 0%, #001738 55%,
   <div class="neck"></div><div class="foot"></div>
 </div>
 <div id="footer"><div class="name"><img id="astrogenius-logo" alt="">AstroRoute</div><div class="url">route.astrogenius.com.br</div></div>
+</div>
 <script>
 // Camera: s = zoom, (tx, ty) = offset of the app inside the 512x320 screen
 const BASE = .4, SW = 512, SH = 288;
+// Stage scale: page pixels per stage pixel
+window.K = window.innerWidth / 540;
+document.getElementById('stage').style.transform = `scale(${K})`;
 window.camState = { s: 1, tx: 0, ty: 0 };
 window.setCam = (s, tx, ty) => {
   tx = Math.min(0, Math.max(SW - SW * s, tx));
@@ -45,10 +51,10 @@ window.focusApp = (x, y, w, h) => {
   const s = Math.min(SW / (w * BASE), SH / (h * BASE));
   setCam(s, SW / 2 - s * BASE * (x + w / 2), SH / 2 - s * BASE * (y + h / 2));
 };
-// App pixel -> stage pixel, for the current camera
+// App pixel -> stage pixel (540x960 space), for the current camera
 window.toStage = (x, y) => {
   const sr = document.getElementById('screen').getBoundingClientRect();
-  return [sr.left + camState.tx + camState.s * BASE * x, sr.top + camState.ty + camState.s * BASE * y];
+  return [sr.left / K + camState.tx + camState.s * BASE * x, sr.top / K + camState.ty + camState.s * BASE * y];
 };
 window.footer = on => { document.getElementById('footer').style.opacity = on ? 1 : 0; };
 </script>

@@ -4,8 +4,10 @@
   "description": "Records the AstroRoute Reels demo (1080x1920) from the app in this repository.",
   "scripts": {
     "video": "node record.js && node assemble.js",
+    "narrated": "node narrate.js --voices && node record.js && node assemble.js && node narrate.js",
     "record": "node record.js",
-    "assemble": "node assemble.js"
+    "assemble": "node assemble.js",
+    "narrate": "node narrate.js"
   },
   "dependencies": {
     "ffmpeg-static": "^5.3.0",
