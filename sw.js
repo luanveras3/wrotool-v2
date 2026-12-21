@@ -1,6 +1,6 @@
 // AstroRoute service worker: keeps the app working offline.
 // Bump VERSION whenever any file below changes, so users get the update.
-const VERSION = 'wrotool-v2.11.2';
+const VERSION = 'wrotool-v2.12.0';
 
 const FILES = [
   './',
