@@ -597,6 +597,21 @@
 
         /* Pybricks export */
         .pybricks-actions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-top: 14px; }
+        .pybricks-actions .btn[hidden] { display: none; }
+        #matrix-blocks-btn { grid-column: 1 / -1; }
+        .mx-row { display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 6px; }
+        .mx-row select, .mx-select {
+            height: 38px;
+            min-width: 0;
+            width: 100%;
+            padding: 0 8px;
+            border-radius: var(--radius-s);
+            border: 1px solid var(--hull-line);
+            background: var(--hull);
+            color: var(--ice);
+            font-weight: 600;
+            font-size: 14px;
+        }
         .pybricks-actions .btn:disabled { background: var(--hull); border-color: var(--hull-line); color: var(--steel); cursor: not-allowed; }
         .pb-motor { margin-bottom: 10px; }
         .pb-motor label { display: block; font-size: 13px; color: var(--ice); margin-bottom: 5px; }
@@ -1072,6 +1087,7 @@
                 <div class="pybricks-actions">
                     <button class="btn btn-primary" id="pybricks-blocks-btn" type="button" title="Download a Pybricks block program with this route" disabled>Pybricks blocks</button>
                     <button class="btn" id="pybricks-python-btn" type="button" title="Copy this route as Pybricks Python" disabled>Copy Python</button>
+                    <button class="btn btn-primary" id="matrix-blocks-btn" type="button" title="Download a MATRIXblock Mini R4 program with this route" disabled hidden>MATRIX blocks</button>
                 </div>
                 <p class="note" id="pybricks-note" hidden></p>
             </section>
@@ -1142,6 +1158,53 @@
                             <input type="text" inputmode="decimal" id="map-width" value="2362">
                             <span class="unit">mm</span>
                         </div>
+                    </div>
+                </div>
+                <div class="field">
+                    <span class="field-label">Export the route for</span>
+                    <div class="segmented" id="export-target" role="group" aria-label="Export the route for">
+                        <button type="button" data-target="pybricks" aria-pressed="true">Pybricks</button>
+                        <button type="button" data-target="matrix" aria-pressed="false">MATRIX</button>
+                    </div>
+                </div>
+                <div class="field mx-robot" hidden>
+                    <span class="field-label">Robot in MATRIXblock (Mini R4)</span>
+                    <div class="pb-motor">
+                        <label for="mx-left-port">Left motor</label>
+                        <div class="mx-row">
+                            <select id="mx-left-port" aria-label="Left motor port"><option value="M1" selected>M1</option><option value="M2">M2</option><option value="M3">M3</option><option value="M4">M4</option></select>
+                            <select id="mx-left-rev" aria-label="Left motor direction"><option value="false" selected>Normal</option><option value="true">Reversed</option></select>
+                        </div>
+                    </div>
+                    <div class="pb-motor">
+                        <label for="mx-right-port">Right motor</label>
+                        <div class="mx-row">
+                            <select id="mx-right-port" aria-label="Right motor port"><option value="M1">M1</option><option value="M2" selected>M2</option><option value="M3">M3</option><option value="M4">M4</option></select>
+                            <select id="mx-right-rev" aria-label="Right motor direction"><option value="false">Normal</option><option value="true" selected>Reversed</option></select>
+                        </div>
+                    </div>
+                    <div class="field-row">
+                        <div class="field">
+                            <label for="mx-speed">Move speed</label>
+                            <div class="input-wrap">
+                                <input type="text" inputmode="numeric" id="mx-speed" value="50">
+                                <span class="unit">%</span>
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label for="mx-turn-speed">Turn speed</label>
+                            <div class="input-wrap">
+                                <input type="text" inputmode="numeric" id="mx-turn-speed" value="40">
+                                <span class="unit">%</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label for="mx-turn-mode">Turn angles in the blocks</label>
+                        <select id="mx-turn-mode" class="mx-select">
+                            <option value="relative" selected>Each turn from where the robot faces</option>
+                            <option value="absolute">Gyro heading since the start</option>
+                        </select>
                     </div>
                 </div>
                 <div class="field pb-robot">
@@ -1550,6 +1613,7 @@
             exportBtn.disabled = !enough;
             document.getElementById('pybricks-blocks-btn').disabled = !enough;
             document.getElementById('pybricks-python-btn').disabled = !enough;
+            document.getElementById('matrix-blocks-btn').disabled = !enough;
 
             let html = '';
             let steps = 0;
@@ -2951,6 +3015,141 @@
         });
 
         loadPybricksSettings();
+        // --- EXPORT TO MATRIX (MATRIXblock Mini R4, .mbr4) ---
+        // A MATRIXblock program is Blockly XML. The route uses the DriveDC blocks:
+        // mini_ddc_setting (left/right motor), mini_ddc_runFor_sync (encoder degrees)
+        // and mini_ddc_turntwo (gyro spin turn on the robot's own axis; positive = right).
+        const MX_SETTINGS_KEY = 'astrogenius_matrix_robot';
+        const EXPORT_TARGET_KEY = 'astrogenius_export_target';
+        const mxInputs = {
+            leftPort: document.getElementById('mx-left-port'),
+            leftRev: document.getElementById('mx-left-rev'),
+            rightPort: document.getElementById('mx-right-port'),
+            rightRev: document.getElementById('mx-right-rev'),
+            speed: document.getElementById('mx-speed'),
+            turnSpeed: document.getElementById('mx-turn-speed'),
+            turnMode: document.getElementById('mx-turn-mode')
+        };
+
+        function loadMatrixSettings() {
+            let s = null;
+            try { s = JSON.parse(localStorage.getItem(MX_SETTINGS_KEY)); } catch (e) {}
+            if (!s) return;
+            for (const k in mxInputs) if (s[k] !== undefined) mxInputs[k].value = s[k];
+        }
+        function saveMatrixSettings() {
+            const s = {};
+            for (const k in mxInputs) s[k] = mxInputs[k].value;
+            try { localStorage.setItem(MX_SETTINGS_KEY, JSON.stringify(s)); } catch (e) {}
+        }
+        Object.values(mxInputs).forEach(el => el.addEventListener('change', saveMatrixSettings));
+
+        // Pybricks or MATRIX: which robot the export buttons are for
+        const targetButtons = document.querySelectorAll('#export-target button');
+        function setExportTarget(target) {
+            const t = target === 'matrix' ? 'matrix' : 'pybricks';
+            targetButtons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.target === t)));
+            document.querySelector('.pb-robot').hidden = t !== 'pybricks';
+            document.querySelector('.mx-robot').hidden = t !== 'matrix';
+            document.getElementById('pybricks-blocks-btn').hidden = t !== 'pybricks';
+            document.getElementById('pybricks-python-btn').hidden = t !== 'pybricks';
+            document.getElementById('matrix-blocks-btn').hidden = t !== 'matrix';
+            try { localStorage.setItem(EXPORT_TARGET_KEY, t); } catch (e) {}
+        }
+        targetButtons.forEach(b => b.addEventListener('click', () => setExportTarget(b.dataset.target)));
+
+        function xmlEscape(s) {
+            return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[c]));
+        }
+
+        function mxNumber(v, fallback) {
+            const n = parseFloat(String(v).replace(',', '.'));
+            return Number.isFinite(n) ? n : fallback;
+        }
+
+        function buildMatrixXml(cmds) {
+            const wheel = mxNumber(wheelDiameterInput.value, 62.4);
+            const speed = Math.max(1, Math.min(100, Math.round(Math.abs(mxNumber(mxInputs.speed.value, 50)))));
+            const turnSpeed = Math.max(1, Math.min(100, Math.round(Math.abs(mxNumber(mxInputs.turnSpeed.value, 40)))));
+            const absolute = mxInputs.turnMode.value === 'absolute';
+            const num = (v) => `<shadow type="math_number" id="${xmlEscape(blockId())}"><field name="NUM">${v}</field></shadow>`;
+            const comment = (text) => `<comment pinned="true" h="64" w="220">${xmlEscape(text)}</comment>`;
+
+            // Each command becomes one block; a note becomes a comment on the block before it
+            const blocks = [];          // { open, close } strings; chained with <next>
+            const startNotes = [];
+            let heading = 0;            // where the robot faces, relative to how it started
+            for (const c of cmds) {
+                if (c.kind === 'note') {
+                    if (blocks.length) blocks[blocks.length - 1].notes.push(c.value);
+                    else startNotes.push(c.value);
+                } else if (c.kind === 'straight') {
+                    // encoder degrees of the wheel; reverse = negative speeds
+                    const degs = Math.round(Math.abs(c.value) / (Math.PI * wheel) * 360);
+                    const s = c.value < 0 ? -speed : speed;
+                    blocks.push({
+                        notes: [],
+                        body: `<block type="mini_ddc_runFor_sync" id="${xmlEscape(blockId())}">` +
+                            `<field name="UNIT">degrees</field><field name="BrakeType">true</field>` +
+                            `<value name="NUM">${num(degs)}</value><value name="SPEEDL">${num(s)}</value><value name="SPEEDR">${num(s)}</value>`
+                    });
+                } else if (c.kind === 'turn') {
+                    heading = normalizeDeg(heading + c.value);
+                    const angle = Math.round(absolute ? heading : c.value);
+                    blocks.push({
+                        notes: [],
+                        body: `<block type="mini_ddc_turntwo" id="${xmlEscape(blockId())}">` +
+                            `<field name="BrakeType">true</field>` +
+                            `<value name="ANGLE">${num(angle)}</value><value name="SPEED">${num(turnSpeed)}</value>`
+                    });
+                }
+            }
+
+            // Chain from the last block up
+            let chain = '';
+            for (let i = blocks.length - 1; i >= 0; i--) {
+                const b = blocks[i];
+                chain = b.body + (b.notes.length ? comment(b.notes.join(' / ')) : '') +
+                    (chain ? `<next>${chain}</next>` : '') + '</block>';
+            }
+
+            const setting = `<block type="mini_ddc_setting" id="${xmlEscape(blockId())}">` +
+                `<field name="PINL">${xmlEscape(mxInputs.leftPort.value)}</field>` +
+                `<field name="PINR">${xmlEscape(mxInputs.rightPort.value)}</field>` +
+                `<field name="PINL_REV">${mxInputs.leftRev.value === 'true' ? 'true' : 'false'}</field>` +
+                `<field name="PINR_REV">${mxInputs.rightRev.value === 'true' ? 'true' : 'false'}</field>` +
+                `<field name="BRAKE_SETTLE">true</field>` +
+                (startNotes.length ? comment(startNotes.join(' / ')) : '') +
+                (chain ? `<next>${chain}</next>` : '') + '</block>';
+
+            // The route runs once, in the setup part of the program
+            return '<xml xmlns="http://www.w3.org/1999/xhtml"><variables></variables>' +
+                `<block type="mini_setup" id="${xmlEscape(blockId())}" x="40" y="40">` +
+                '<field name="miniBegin_AA">2</field><field name="miniBegin_EnUART">1</field><field name="miniBegin_Baud">9600</field>' +
+                `<statement name="SUBSTACK">${setting}</statement>` +
+                '</block></xml>';
+        }
+
+        document.getElementById('matrix-blocks-btn').addEventListener('click', () => {
+            const cmds = routeCommands();
+            if (!cmds.length) return;
+            if (mxInputs.leftPort.value === mxInputs.rightPort.value) {
+                showPybricksNote('Choose two different ports for the left and right motors in Setup.');
+                return;
+            }
+            const xml = buildMatrixXml(cmds);
+            const name = pybricksFileName().replace(/\.py$/, '.mbr4');
+            downloadBlob(new Blob([xml], { type: 'application/xml' }), name);
+            showPybricksNote(`Saved ${name}. Open it in MATRIXblock Mini R4. Distances are in wheel degrees, angles in whole degrees.`);
+        });
+
+        loadMatrixSettings();
+        (() => {
+            let t = 'pybricks';
+            try { t = localStorage.getItem(EXPORT_TARGET_KEY) || 'pybricks'; } catch (e) {}
+            setExportTarget(t);
+        })();
+
         checkPybricksNames();
 
         // --- SHARE A ROUTE BY LINK ---
